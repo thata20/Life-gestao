@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LIFE Massoterapia — Gestão Operacional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #050505; color: #FFFFFF; }
+    .glass-card { background: #111111; border: 1px solid #262626; }
+    .glass-card-elevated { background: #171717; border: 1px solid #333333; }
+    .btn-primary { background: #FFFFFF; color: #000000; font-weight: 600; transition: all 0.15s ease; }
+    .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+    .btn-secondary { background: #1A1A1A; color: #FFFFFF; border: 1px solid #333333; transition: all 0.15s ease; }
+    .btn-secondary:active { transform: scale(0.98); background: #262626; }
+    input, select, textarea {
+      background-color: #0A0A0A !important;
+      color: #FFFFFF !important;
+      border: 1px solid #333333 !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: #FFFFFF !important;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #333333; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- HEADER OFICIAL LIFE -->
+  <header class="sticky top-0 z-40 bg-black/95 backdrop-blur border-b border-neutral-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Símbolo Oficial LIFE (Geométrico Minimalista P&B) -->
+        <div class="w-10 h-10 rounded-full border border-white flex items-center justify-center bg-black relative">
+          <svg width="24" height="24" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="15" stroke="white" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <path d="M18 7C14 12 14 24 18 29C22 24 22 12 18 7Z" stroke="white" stroke-width="1.6"/>
+            <path d="M9 18C14 14 22 14 27 18C22 22 14 22 9 18Z" stroke="white" stroke-width="1.6"/>
+            <circle cx="18" cy="18" r="2.2" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-[0.22em] text-base text-white">LIFE</span>
+            <span class="text-[10px] uppercase tracking-widest px-1.5 py-0.5 border border-neutral-700 text-neutral-300 rounded" id="header-unit-badge">Unidade Principal</span>
+          </div>
+          <p class="text-[11px] text-neutral-400" id="header-user-info">Conectando ao sistema...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="sync-indicator" class="w-2 h-2 rounded-full bg-emerald-400" title="Sincronizado com Firebase"></span>
+        <button onclick="logout()" id="btn-logout" class="hidden text-xs px-3 py-1.5 rounded border border-neutral-700 text-neutral-300 hover:text-white hover:border-white">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TELA DE LOGIN / SELEÇÃO DE PERFIL -->
+  <main id="login-screen" class="max-w-md mx-auto px-4 pt-10">
+    <div class="glass-card rounded-2xl p-6 text-center space-y-6">
+      <div class="w-16 h-16 mx-auto rounded-full border-2 border-white flex items-center justify-center bg-black">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="15" stroke="white" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <path d="M18 7C14 12 14 24 18 29C22 24 22 12 18 7Z" stroke="white" stroke-width="1.6"/>
+          <path d="M9 18C14 14 22 14 27 18C22 22 14 22 9 18Z" stroke="white" stroke-width="1.6"/>
+          <circle cx="18" cy="18" r="2.2" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-[0.2em] uppercase">LIFE Massoterapia</h1>
+        <p class="text-xs text-neutral-400 mt-1">Sistema Operacional, Agenda & Fechamento</p>
+      </div>
+
+      <div class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Unidade</label>
+          <select id="login-unit" class="w-full rounded-xl px-3.5 py-3 text-sm">
+            <option value="Botafogo">Botafogo (Unidade Ativa)</option>
+            <option value="Barra Américas">Barra Américas</option>
+            <option value="Jardim Oceânico">Jardim Oceânico</option>
+            <option value="Centro Carioca">Centro Carioca</option>
+            <option value="Castelo">Castelo</option>
+            <option value="Copacabana">Copacabana</option>
+            <option value="Ipanema">Ipanema</option>
+            <option value="Niterói">Niterói</option>
+            <option value="Recreio">Recreio</option>
+            <option value="Tijuca">Tijuca</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Seu Perfil de Acesso</label>
+          <select id="login-role" onchange="toggleLoginFields()" class="w-full rounded-xl px-3.5 py-3 text-sm">
+            <option value="therapist">Terapeuta (Lançamentos & Agenda)</option>
+            <option value="manager">Gerência (Caixa, Auditoria & Equipe)</option>
+          </select>
+        </div>
+
+        <div id="therapist-select-box">
+          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Selecione seu Nome</label>
+          <select id="login-therapist-name" class="w-full rounded-xl px-3.5 py-3 text-sm">
+            <option value="">Carregando equipe...</option>
+          </select>
+        </div>
+
+        <div id="manager-pin-box" class="hidden">
+          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">PIN da Gerência</label>
+          <input type="password" id="login-pin" maxlength="6" placeholder="Digite o PIN (Padrão: 1234)" class="w-full rounded-xl px-3.5 py-3 text-sm tracking-widest" />
+        </div>
+
+        <button onclick="handleLogin()" class="w-full btn-primary rounded-xl py-3.5 text-sm uppercase tracking-wider mt-2">
+          Entrar no Sistema
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAINEL PRINCIPAL LOGADO -->
+  <main id="app-screen" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- MURAL DE AVISOS FIXO -->
+    <div id="pinned-notice-banner" class="glass-card-elevated rounded-xl p-3.5 flex items-start justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-white text-sm mt-0.5">◈</span>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Comunicado da Gerência</p>
+          <p id="pinned-notice-text" class="text-xs text-white mt-0.5">Meta semanal: 8 clientes (Sex a Qui). Pagamentos no cartão possuem acréscimo de R$ 30 da casa.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTAS INTELIGENTES DE AUDITORIA (VISÍVEL PARA GERÊNCIA) -->
+    <div id="audit-alerts-box" class="hidden space-y-2"></div>
+
+    <!-- ABA 1: LANÇAMENTOS & ATENDIMENTOS -->
+    <section id="tab-sessions" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold tracking-wide">Atendimentos da Semana</h2>
+          <p class="text-xs text-neutral-400" id="week-range-label">Ciclo: Sexta a Quinta</p>
+        </div>
+        <button onclick="openSessionModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">
+          + Novo Atendimento
+        </button>
+      </div>
+
+      <!-- Resumo Rápido da Terapeuta ou da Unidade -->
+      <div class="grid grid-cols-3 gap-2.5" id="kpi-cards"></div>
+
+      <!-- Lista de Atendimentos -->
+      <div class="space-y-2.5" id="sessions-list">
+        <p class="text-xs text-neutral-500 text-center py-8">Carregando atendimentos...</p>
+      </div>
+    </section>
+
+    <!-- ABA 2: AGENDA DE SALAS & HORÁRIOS -->
+    <section id="tab-schedule" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold tracking-wide">Agenda & Controle de Salas</h2>
+          <p class="text-xs text-neutral-400">Evita conflitos sem precisar de recepcionista</p>
+        </div>
+        <button onclick="openBookingModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">
+          + Agendar Cliente
+        </button>
+      </div>
+
+      <div class="flex gap-2 items-center">
+        <input type="date" id="schedule-filter-date" onchange="renderBookings()" class="rounded-xl px-3 py-2 text-xs" />
+        <button onclick="setScheduleToday()" class="btn-secondary px-3 py-2 rounded-xl text-xs">Hoje</button>
+      </div>
+
+      <div id="bookings-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ABA 3: FECHAMENTO SEMANAL & CAIXA (GERÊNCIA) -->
+    <section id="tab-finance" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold tracking-wide">Fechamento Semanal (Sex–Qui)</h2>
+          <p class="text-xs text-neutral-400">Comissões, Taxa Cartão (+R$ 30) e Metas</p>
+        </div>
+        <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs">
+          Exportar CSV
+        </button>
+      </div>
+
+      <!-- Resumo Financeiro da Casa -->
+      <div class="glass-card rounded-2xl p-4 space-y-3" id="finance-summary-card"></div>
+
+      <!-- Tabela Individual da Equipe -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração por Terapeuta (Meta: 8 Atendimentos)</h3>
+        <div id="team-payroll-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Despesas da Semana -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas & Vales da Semana</h3>
+          <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa</button>
+        </div>
+        <div id="expenses-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: DÚVIDAS, RECADOS & EQUIPE -->
+    <section id="tab-messages" class="hidden space-y-4">
+      <div>
+        <h2 class="text-base font-bold tracking-wide">Canal Interno & Ajuda</h2>
+        <p class="text-xs text-neutral-400">Dúvidas operacionais, recados e regras rápidas</p>
+      </div>
+
+      <!-- FAQ Rápido para Terapeutas -->
+      <div class="glass-card rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Guia Rápido (Regras da Casa)</h3>
+        <div class="text-xs text-neutral-300 space-y-1.5">
+          <p><strong class="text-white">• Pagamento no Cartão:</strong> Sempre cobrar +R$ 30 além do valor da tabela (esse valor fica integralmente para a clínica).</p>
+          <p><strong class="text-white">• Massagem 4 Mãos:</strong> Divisão automática de 1/3 para cada terapeuta e 1/3 para a casa sobre o valor base.</p>
+          <p><strong class="text-white">• Meta Semanal:</strong> Ciclo de sexta a quinta. Mínimo de 8 atendimentos na semana para isenção da taxa operacional de R$ 110.</p>
+        </div>
+      </div>
+
+      <!-- Enviar Dúvida ou Recado -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold" id="msg-form-title">Enviar Dúvida / Recado para Gerência</h3>
+        <textarea id="msg-input" rows="2" placeholder="Escreva sua dúvida sobre horário, sala, vale ou lançamento..." class="w-full rounded-xl p-3 text-xs"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="updatePinnedNotice()" id="btn-pin-notice" class="hidden btn-secondary px-3 py-2 rounded-xl text-xs">Fixar no Topo</button>
+          <button onclick="sendMessage()" class="btn-primary px-4 py-2 rounded-xl text-xs">Enviar Mensagem</button>
+        </div>
+      </div>
+
+      <div id="messages-list" class="space-y-2.5"></div>
+
+      <!-- Gestão de Equipe e Configurações (Gerência) -->
+      <div id="manager-settings-box" class="hidden glass-card rounded-2xl p-4 space-y-4 mt-6">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Cadastro de Equipe & Isenções</h3>
+        <p class="text-[11px] text-neutral-400">Apenas Thaís e terapeutas avulsas/convidadas possuem isenção da taxa de meta (R$ 110). Demais gerentes/terapeutas seguem a meta padrão.</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="new-staff-name" placeholder="Nome (ex: Karol)" class="rounded-xl px-3 py-2 text-xs" />
+          <select id="new-staff-type" class="rounded-xl px-3 py-2 text-xs">
+            <option value="fixa">Fixa (Meta 8 clientes)</option>
+            <option value="avulsa">Avulsa / Convidada (Isenta)</option>
+            <option value="gerente_isenta">Gerente Isenta (Thaís)</option>
+            <option value="gerente_padrao">Gerente Outra Unidade (Com Meta)</option>
+          </select>
+          <button onclick="addStaffMember()" class="btn-primary rounded-xl py-2 text-xs">Adicionar</button>
+        </div>
+
+        <div id="staff-management-list" class="space-y-2"></div>
+
+        <div class="pt-3 border-t border-neutral-800 flex items-center justify-between">
+          <span class="text-xs text-neutral-400">PIN da Gerência:</span>
+          <div class="flex gap-2">
+            <input type="text" id="settings-pin-input" maxlength="6" class="w-24 rounded-lg px-2.5 py-1 text-xs text-center" />
+            <button onclick="saveNewPin()" class="btn-secondary px-3 py-1 rounded-lg text-xs">Salvar PIN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+  <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-neutral-800 z-40">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 py-2">
+      <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 py-1 text-white">
+        <span class="text-base">✦</span>
+        <span class="text-[10px] font-medium">Atendimentos</span>
+      </button>
+      <button onclick="switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center gap-1 py-1 text-neutral-500">
+        <span class="text-base">◷</span>
+        <span class="text-[10px] font-medium">Agenda</span>
+      </button>
+      <button onclick="switchTab('finance')" id="nav-finance" class="hidden flex-col items-center gap-1 py-1 text-neutral-500">
+        <span class="text-base">◈</span>
+        <span class="text-[10px] font-medium">Fechamento</span>
+      </button>
+      <button onclick="switchTab('messages')" id="nav-messages" class="flex flex-col items-center gap-1 py-1 text-neutral-500">
+        <span class="text-base">✉</span>
+        <span class="text-[10px] font-medium">Recados</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL NOVO ATENDIMENTO -->
+  <div id="session-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider">Registrar Atendimento</h3>
+        <button onclick="closeModal('session-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Data</label>
+            <input type="date" id="sess-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Horário</label>
+            <input type="time" id="sess-time" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Terapeuta</label>
+            <select id="sess-therapist" class="w-full rounded-xl px-3 py-2.5"></select>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Sala</label>
+            <select id="sess-room" class="w-full rounded-xl px-3 py-2.5">
+              <option value="Sala 1">Sala 1</option>
+              <option value="Sala 2">Sala 2</option>
+              <option value="Sala 3">Sala 3</option>
+              <option value="Sala 4">Sala 4</option>
+              <option value="Sala 5">Sala 5</option>
+              <option value="Sala 6">Sala 6</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Tipo de Massagem</label>
+          <select id="sess-service" onchange="handleServiceChange()" class="w-full rounded-xl px-3 py-2.5">
+            <option value="Relaxante" data-price="250">Relaxante (R$ 250)</option>
+            <option value="Tântrica" data-price="300">Tântrica (R$ 300)</option>
+            <option value="Mútua" data-price="350">Mútua (R$ 350)</option>
+            <option value="Nuru" data-price="400">Nuru (R$ 400)</option>
+            <option value="4 Mãos" data-price="600">4 Mãos (R$ 600 — Divisão 1/3)</option>
+            <option value="Personalizado" data-price="0">Outro Valor / Promoção</option>
+          </select>
+        </div>
+
+        <div id="four-hands-partner-box" class="hidden">
+          <label class="block text-neutral-400 mb-1">Segunda Terapeuta (4 Mãos)</label>
+          <select id="sess-partner" class="w-full rounded-xl px-3 py-2.5"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Valor Base (R$)</label>
+            <input type="number" id="sess-base-price" value="250" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Pagamento</label>
+            <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
+              <option value="D">D — Dinheiro</option>
+              <option value="P">P — Pix</option>
+              <option value="C">C — Crédito (+R$ 30 casa)</option>
+              <option value="A">A — Débito (+R$ 30 casa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Cliente / Observação (Opcional)</label>
+          <input type="text" id="sess-client" placeholder="Nome ou observação rápida" class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
+        <!-- Prévia Automática do Cálculo -->
+        <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-1 text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-neutral-400">Total cobrado do cliente:</span>
+            <span class="font-bold text-white" id="preview-total">R$ 250,00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-400">Comissão Terapeuta(s):</span>
+            <span class="text-neutral-200" id="preview-commission">R$ 125,00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-400">Fica para Clínica (incl. taxa cartão):</span>
+            <span class="text-neutral-200" id="preview-house">R$ 125,00</span>
+          </div>
+        </div>
+
+        <button onclick="saveSession()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
+          Confirmar Lançamento
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO AGENDAMENTO -->
+  <div id="booking-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider">Novo Agendamento</h3>
+        <button onclick="closeModal('booking-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Data</label>
+            <input type="date" id="book-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Horário</label>
+            <input type="time" id="book-time" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Terapeuta</label>
+            <select id="book-therapist" class="w-full rounded-xl px-3 py-2.5"></select>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Sala Reservada</label>
+            <select id="book-room" class="w-full rounded-xl px-3 py-2.5">
+              <option value="Sala 1">Sala 1</option>
+              <option value="Sala 2">Sala 2</option>
+              <option value="Sala 3">Sala 3</option>
+              <option value="Sala 4">Sala 4</option>
+              <option value="Sala 5">Sala 5</option>
+              <option value="Sala 6">Sala 6</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Serviço Previsto</label>
+          <select id="book-service" class="w-full rounded-xl px-3 py-2.5">
+            <option value="Relaxante">Relaxante (R$ 250)</option>
+            <option value="Tântrica">Tântrica (R$ 300)</option>
+            <option value="Mútua">Mútua (R$ 350)</option>
+            <option value="Nuru">Nuru (R$ 400)</option>
+            <option value="4 Mãos">4 Mãos (R$ 600)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Nome / Telefone do Cliente</label>
+          <input type="text" id="book-client" placeholder="Ex: Carlos (21) 99999-0000" class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
+        <button onclick="saveBooking()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
+          Reservar Horário & Sala
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOVA DESPESA -->
+  <div id="expense-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider">Lançar Despesa / Vale</h3>
+        <button onclick="closeModal('expense-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-neutral-400 mb-1">Descrição</label>
+          <input type="text" id="exp-desc" placeholder="Ex: Toalhas, Água, Vale Karol..." class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Valor (R$)</label>
+            <input type="number" id="exp-amount" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Data</label>
+            <input type="date" id="exp-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+        <button onclick="saveExpense()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
+          Salvar Despesa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE SDK & LÓGICA DO SISTEMA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, updateDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // SUAS CREDENCIAIS OFICIAIS DO FIREBASE (life-gestao)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJdVuqRiceCzdKtrZg6o29AK0mRvpt5PA",
+      authDomain: "life-gestao.firebaseapp.com",
+      projectId: "life-gestao",
+      storageBucket: "life-gestao.firebasestorage.app",
+      messagingSenderId: "544363836186",
+      appId: "1:544363836186:web:d4e766582352053b9ef2a3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ESTADO GLOBAL
+    let currentUser = null; // { role: 'manager'|'therapist', name: string, unit: string }
+    let staffList = [];
+    let sessionsList = [];
+    let bookingsList = [];
+    let expensesList = [];
+    let messagesList = [];
+    let appSettings = { pin: "1234", pinnedNotice: "Meta semanal: 8 clientes (Sex a Qui). Pagamentos no cartão possuem acréscimo de R$ 30 da casa." };
+
+    const DEFAULT_STAFF = [
+      { name: "Thaís", type: "gerente_isenta", unit: "Botafogo" },
+      { name: "Karol", type: "fixa", unit: "Botafogo" },
+      { name: "Luna", type: "fixa", unit: "Botafogo" },
+      { name: "Maya", type: "fixa", unit: "Botafogo" },
+      { name: "Verenah (Avulsa)", type: "avulsa", unit: "Botafogo" }
+    ];
+
+    // UTILITÁRIOS DE DATA (CICLO SEXTA A QUINTA)
+    function getTodayStr() {
+      const now = new Date();
+      return now.toISOString().split("T")[0];
+    }
+
+    function getCurrentWeekBounds() {
+      const now = new Date();
+      const day = now.getDay(); // 0=Dom, 5=Sex
+      const diffToFriday = (day >= 5) ? (day - 5) : (day + 2);
+      const friday = new Date(now);
+      friday.setDate(now.getDate() - diffToFriday);
+      friday.setHours(0, 0, 0, 0);
+
+      const thursday = new Date(friday);
+      thursday.setDate(friday.getDate() + 6);
+      thursday.setHours(23, 59, 59, 999);
+
+      return {
+        startStr: friday.toISOString().split("T")[0],
+        endStr: thursday.toISOString().split("T")[0],
+        label: `${friday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Sex) até ${thursday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Qui)`
+      };
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    // INICIALIZAÇÃO E LISTENERS EM TEMPO REAL
+    async function initSystem() {
+      document.getElementById("header-user-info").innerText = "Pronto para acesso";
+      document.getElementById("schedule-filter-date").value = getTodayStr();
+
+      // Configurações
+      onSnapshot(doc(db, "config", "geral"), (snap) => {
+        if (snap.exists()) {
+          appSettings = { ...appSettings, ...snap.data() };
+          document.getElementById("pinned-notice-text").innerText = appSettings.pinnedNotice;
+          document.getElementById("settings-pin-input").value = appSettings.pin;
+        } else {
+          setDoc(doc(db, "config", "geral"), appSettings);
+        }
+      });
+
+      // Equipe
+      onSnapshot(collection(db, "equipe"), async (snap) => {
+        if (snap.empty) {
+          for (const member of DEFAULT_STAFF) {
+            await addDoc(collection(db, "equipe"), member);
+          }
+          return;
+        }
+        staffList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        populateStaffDropdowns();
+        if (currentUser) renderAll();
+      });
+
+      // Atendimentos
+      onSnapshot(query(collection(db, "atendimentos"), orderBy("date", "desc")), (snap) => {
+        sessionsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) renderAll();
+      });
+
+      // Agendamentos
+      onSnapshot(query(collection(db, "agendamentos"), orderBy("time", "asc")), (snap) => {
+        bookingsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) renderBookings();
+      });
+
+      // Despesas
+      onSnapshot(query(collection(db, "despesas"), orderBy("date", "desc")), (snap) => {
+        expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) renderFinance();
+      });
+
+      // Recados / Dúvidas
+      onSnapshot(query(collection(db, "mensagens"), orderBy("createdAt", "desc")), (snap) => {
+        messagesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) renderMessages();
+      });
+    }
+
+    function populateStaffDropdowns() {
+      const selectedUnit = document.getElementById("login-unit").value || "Botafogo";
+      const unitStaff = staffList.filter(s => !s.unit || s.unit === selectedUnit);
+      const listToUse = unitStaff.length ? unitStaff : staffList;
+
+      const optionsHtml = listToUse.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+      document.getElementById("login-therapist-name").innerHTML = optionsHtml;
+      document.getElementById("sess-therapist").innerHTML = optionsHtml;
+      document.getElementById("sess-partner").innerHTML = `<option value="">Selecione a dupla...</option>` + optionsHtml;
+      document.getElementById("book-therapist").innerHTML = optionsHtml;
+
+      // Lista de gerenciamento (Gerência)
+      const mgmtHtml = listToUse.map(s => {
+        const badge = (s.type === 'gerente_isenta' || s.type === 'avulsa')
+          ? `<span class="text-[10px] px-2 py-0.5 rounded bg-white text-black font-semibold">Isenta de Meta</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">Meta 8 Clientes</span>`;
+        return `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
+            <div>
+              <span class="font-medium text-white">${s.name}</span>
+              <span class="ml-2">${badge}</span>
+            </div>
+            <button onclick="removeStaff('${s.id}')" class="text-neutral-500 hover:text-red-400 text-xs">Remover</button>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("staff-management-list").innerHTML = mgmtHtml;
+    }
+
+    window.toggleLoginFields = () => {
+      const role = document.getElementById("login-role").value;
+      document.getElementById("therapist-select-box").classList.toggle("hidden", role === "manager");
+      document.getElementById("manager-pin-box").classList.toggle("hidden", role !== "manager");
+    };
+
+    window.handleLogin = () => {
+      const unit = document.getElementById("login-unit").value;
+      const role = document.getElementById("login-role").value;
+
+      if (role === "manager") {
+        const pin = document.getElementById("login-pin").value.trim();
+        if (pin !== appSettings.pin) {
+          alert("PIN incorreto. Tente novamente.");
+          return;
+        }
+        currentUser = { role: "manager", name: "Thaís (Gerência)", unit };
+      } else {
+        const name = document.getElementById("login-therapist-name").value;
+        if (!name) return alert("Selecione seu nome.");
+        currentUser = { role: "therapist", name, unit };
+      }
+
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+
+      document.getElementById("header-unit-badge").innerText = unit;
+      document.getElementById("header-user-info").innerText = currentUser.name;
+
+      // Ajustes de visibilidade por perfil
+      const isManager = currentUser.role === "manager";
+      document.getElementById("nav-finance").classList.toggle("hidden", !isManager);
+      document.getElementById("nav-finance").classList.toggle("flex", isManager);
+      document.getElementById("manager-settings-box").classList.toggle("hidden", !isManager);
+      document.getElementById("btn-pin-notice").classList.toggle("hidden", !isManager);
+      document.getElementById("msg-form-title").innerText = isManager
+        ? "Enviar Comunicado / Resposta para Equipe"
+        : "Enviar Dúvida / Recado para Gerência";
+
+      if (!isManager) {
+        document.getElementById("bottom-nav").firstElementChild.classList.replace("grid-cols-4", "grid-cols-3");
+      } else {
+        document.getElementById("bottom-nav").firstElementChild.classList.replace("grid-cols-3", "grid-cols-4");
+      }
+
+      renderAll();
+    };
+
+    window.logout = () => {
+      currentUser = null;
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("bottom-nav").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("login-pin").value = "";
+    };
+
+    window.switchTab = (tabName) => {
+      ["sessions", "schedule", "finance", "messages"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.classList.remove("text-white");
+          navBtn.classList.add("text-neutral-500");
+        }
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) {
+        activeNav.classList.remove("text-neutral-500");
+        activeNav.classList.add("text-white");
+      }
+    };
+
+    // MODAIS
+    window.openSessionModal = (prefill = null) => {
+      document.getElementById("sess-date").value = prefill?.date || getTodayStr();
+      document.getElementById("sess-time").value = prefill?.time || new Date().toTimeString().slice(0, 5);
+      if (prefill?.therapist) document.getElementById("sess-therapist").value = prefill.therapist;
+      else if (currentUser.role === "therapist") document.getElementById("sess-therapist").value = currentUser.name;
+      if (prefill?.room) document.getElementById("sess-room").value = prefill.room;
+      if (prefill?.client) document.getElementById("sess-client").value = prefill.client;
+      updateSessionPreview();
+      document.getElementById("session-modal").classList.remove("hidden");
+    };
+
+    window.openBookingModal = () => {
+      document.getElementById("book-date").value = document.getElementById("schedule-filter-date").value || getTodayStr();
+      document.getElementById("book-time").value = "14:00";
+      if (currentUser.role === "therapist") document.getElementById("book-therapist").value = currentUser.name;
+      document.getElementById("booking-modal").classList.remove("hidden");
+    };
+
+    window.openExpenseModal = () => {
+      document.getElementById("exp-date").value = getTodayStr();
+      document.getElementById("expense-modal").classList.remove("hidden");
+    };
+
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    // CÁLCULO AUTOMÁTICO DE REGRAS DE NEGÓCIO
+    window.handleServiceChange = () => {
+      const sel = document.getElementById("sess-service");
+      const price = sel.options[sel.selectedIndex].dataset.price;
+      if (Number(price) > 0) document.getElementById("sess-base-price").value = price;
+      document.getElementById("four-hands-partner-box").classList.toggle("hidden", sel.value !== "4 Mãos");
+      updateSessionPreview();
+    };
+
+    window.updateSessionPreview = () => {
+      const base = Number(document.getElementById("sess-base-price").value || 0);
+      const pay = document.getElementById("sess-payment").value;
+      const service = document.getElementById("sess-service").value;
+      const cardFee = (pay === "C" || pay === "A") ? 30 : 0;
+      const totalClient = base + cardFee;
+
+      let commTotal = 0;
+      let houseTotal = 0;
+
+      if (service === "4 Mãos") {
+        const oneThird = base / 3;
+        commTotal = oneThird * 2; // 1/3 para cada terapeuta
+        houseTotal = oneThird + cardFee;
+      } else {
+        commTotal = base * 0.5;
+        houseTotal = (base * 0.5) + cardFee;
+      }
+
+      document.getElementById("preview-total").innerText = formatBRL(totalClient);
+      document.getElementById("preview-commission").innerText = service === "4 Mãos"
+        ? `${formatBRL(commTotal)} (${formatBRL(base / 3)} cada)`
+        : formatBRL(commTotal);
+      document.getElementById("preview-house").innerText = formatBRL(houseTotal);
+    };
+
+    window.saveSession = async () => {
+      const date = document.getElementById("sess-date").value;
+      const time = document.getElementById("sess-time").value;
+      const therapist = document.getElementById("sess-therapist").value;
+      const room = document.getElementById("sess-room").value;
+      const service = document.getElementById("sess-service").value;
+      const partner = service === "4 Mãos" ? document.getElementById("sess-partner").value : "";
+      const basePrice = Number(document.getElementById("sess-base-price").value || 0);
+      const payment = document.getElementById("sess-payment").value;
+      const client = document.getElementById("sess-client").value.trim();
+
+      if (!date || !time || !therapist || basePrice <= 0) {
+        alert("Preencha data, horário, terapeuta e valor válido.");
+        return;
+      }
+      if (service === "4 Mãos" && (!partner || partner === therapist)) {
+        alert("Selecione a segunda terapeuta (diferente da primeira) para 4 Mãos.");
+        return;
+      }
+
+      const cardFee = (payment === "C" || payment === "A") ? 30 : 0;
+      let comm1 = 0, comm2 = 0, houseShare = 0;
+
+      if (service === "4 Mãos") {
+        comm1 = basePrice / 3;
+        comm2 = basePrice / 3;
+        houseShare = (basePrice / 3) + cardFee;
+      } else {
+        comm1 = basePrice * 0.5;
+        houseShare = (basePrice * 0.5) + cardFee;
+      }
+
+      await addDoc(collection(db, "atendimentos"), {
+        unit: currentUser.unit,
+        date, time, therapist, partner, room, service,
+        basePrice, cardFee, totalCharged: basePrice + cardFee,
+        comm1, comm2, houseShare, payment, client,
+        createdAt: Date.now()
+      });
+
+      closeModal("session-modal");
+    };
+
+    window.deleteSession = async (id) => {
+      if (confirm("Deseja realmente excluir este lançamento?")) {
+        await deleteDoc(doc(db, "atendimentos", id));
+      }
+    };
+
+    // AGENDAMENTO
+    window.saveBooking = async () => {
+      const date = document.getElementById("book-date").value;
+      const time = document.getElementById("book-time").value;
+      const therapist = document.getElementById("book-therapist").value;
+      const room = document.getElementById("book-room").value;
+      const service = document.getElementById("book-service").value;
+      const client = document.getElementById("book-client").value.trim();
+
+      // Verifica choque de sala ou terapeuta no mesmo horário
+      const conflict = bookingsList.find(b =>
+        b.unit === currentUser.unit && b.date === date && b.time === time && b.status !== "cancelado" &&
+        (b.room === room || b.therapist === therapist)
+      );
+
+      if (conflict) {
+        alert(`Conflito detectado! ${conflict.therapist} ou ${conflict.room} já possui reserva às ${time}.`);
+        return;
+      }
+
+      await addDoc(collection(db, "agendamentos"), {
+        unit: currentUser.unit,
+        date, time, therapist, room, service, client,
+        status: "agendado",
+        createdAt: Date.now()
+      });
+
+      closeModal("booking-modal");
+    };
+
+    window.convertBookingToSession = async (bookingId) => {
+      const b = bookingsList.find(x => x.id === bookingId);
+      if (!b) return;
+      await updateDoc(doc(db, "agendamentos", bookingId), { status: "concluido" });
+      openSessionModal({
+        date: b.date,
+        time: b.time,
+        therapist: b.therapist,
+        room: b.room,
+        client: b.client
+      });
+    };
+
+    window.cancelBooking = async (bookingId) => {
+      if (confirm("Cancelar este agendamento?")) {
+        await updateDoc(doc(db, "agendamentos", bookingId), { status: "cancelado" });
+      }
+    };
+
+    window.setScheduleToday = () => {
+      document.getElementById("schedule-filter-date").value = getTodayStr();
+      renderBookings();
+    };
+
+    // DESPESAS
+    window.saveExpense = async () => {
+      const desc = document.getElementById("exp-desc").value.trim();
+      const amount = Number(document.getElementById("exp-amount").value || 0);
+      const date = document.getElementById("exp-date").value;
+      if (!desc || amount <= 0) return alert("Informe descrição e valor.");
+
+      await addDoc(collection(db, "despesas"), {
+        unit: currentUser.unit,
+        desc, amount, date,
+        createdAt: Date.now()
+      });
+      closeModal("expense-modal");
+    };
+
+    window.deleteExpense = async (id) => {
+      if (confirm("Remover despesa?")) await deleteDoc(doc(db, "despesas", id));
+    };
+
+    // MENSAGENS & AVISOS
+    window.sendMessage = async () => {
+      const text = document.getElementById("msg-input").value.trim();
+      if (!text) return;
+      await addDoc(collection(db, "mensagens"), {
+        unit: currentUser.unit,
+        author: currentUser.name,
+        role: currentUser.role,
+        text,
+        createdAt: Date.now()
+      });
+      document.getElementById("msg-input").value = "";
+    };
+
+    window.updatePinnedNotice = async () => {
+      const text = document.getElementById("msg-input").value.trim();
+      if (!text) return alert("Digite o comunicado no campo acima antes de fixar.");
+      await setDoc(doc(db, "config", "geral"), { ...appSettings, pinnedNotice: text });
+      document.getElementById("msg-input").value = "";
+      alert("Comunicado fixado no topo para toda a equipe!");
+    };
+
+    // EQUIPE & PIN
+    window.addStaffMember = async () => {
+      const name = document.getElementById("new-staff-name").value.trim();
+      const type = document.getElementById("new-staff-type").value;
+      if (!name) return;
+      await addDoc(collection(db, "equipe"), { name, type, unit: currentUser.unit });
+      document.getElementById("new-staff-name").value = "";
+    };
+
+    window.removeStaff = async (id) => {
+      if (confirm("Remover integrante da equipe?")) await deleteDoc(doc(db, "equipe", id));
+    };
+
+    window.saveNewPin = async () => {
+      const newPin = document.getElementById("settings-pin-input").value.trim();
+      if (newPin.length < 4) return alert("O PIN deve ter pelo menos 4 dígitos.");
+      await setDoc(doc(db, "config", "geral"), { ...appSettings, pin: newPin });
+      alert("PIN atualizado com sucesso!");
+    };
+
+    // RENDERIZAÇÃO GERAL
+    function renderAll() {
+      const week = getCurrentWeekBounds();
+      document.getElementById("week-range-label").innerText = `Ciclo Atual: ${week.label}`;
+
+      const unitSessions = sessionsList.filter(s =>
+        s.unit === currentUser.unit && s.date >= week.startStr && s.date <= week.endStr
+      );
+
+      renderAuditAlerts(unitSessions);
+      renderSessionsAndKPIs(unitSessions);
+      renderBookings();
+      renderFinance();
+      renderMessages();
+    }
+
+    // AUDITORIA INTELIGENTE (CONFLITOS E PROXIMIDADE DE META)
+    function renderAuditAlerts(weekSessions) {
+      const box = document.getElementById("audit-alerts-box");
+      if (currentUser.role !== "manager") {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const alerts = [];
+
+      // 1. Verifica conflito de sala/horário no mesmo dia
+      const seenSlots = {};
+      weekSessions.forEach(s => {
+        const key = `${s.date}_${s.time}_${s.room}`;
+        if (seenSlots[key]) {
+          alerts.push(`Conflito de Sala: ${s.room} lançada duas vezes em ${s.date.split('-').reverse().join('/')} às ${s.time}.`);
+        }
+        seenSlots[key] = true;
+      });
+
+      // 2. Verifica quem está a 1 ou 2 clientes de bater a meta de 8
+      const unitStaff = staffList.filter(s => !s.unit || s.unit === currentUser.unit);
+      unitStaff.forEach(member => {
+        const isExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
+        if (isExempt) return;
+        const count = weekSessions.filter(s => s.therapist === member.name || s.partner === member.name).length;
+        if (count >= 6 && count < 8) {
+          alerts.push(`Alerta de Meta: ${member.name} está com ${count}/8 atendimentos (faltam ${8 - count} para evitar taxa de R$ 110).`);
+        }
+      });
+
+      if (alerts.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      box.classList.remove("hidden");
+      box.innerHTML = alerts.map(a => `
+        <div class="bg-neutral-900 border border-white/40 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
+          <span class="text-white font-bold">⚠</span>
+          <span class="text-neutral-200">${a}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderSessionsAndKPIs(weekSessions) {
+      const isManager = currentUser.role === "manager";
+      const visibleSessions = isManager
+        ? weekSessions
+        : weekSessions.filter(s => s.therapist === currentUser.name || s.partner === currentUser.name);
+
+      // KPIs
+      if (isManager) {
+        const gross = weekSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+        const houseNet = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
+        document.getElementById("kpi-cards").innerHTML = `
+          <div class="glass-card rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Atendimentos</p>
+            <p class="text-lg font-bold mt-0.5">${weekSessions.length}</p>
+          </div>
+          <div class="glass-card rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Bruto Total</p>
+            <p class="text-sm sm:text-base font-bold mt-0.5">${formatBRL(gross)}</p>
+          </div>
+          <div class="glass-card rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Receita Casa</p>
+            <p class="text-sm sm:text-base font-bold mt-0.5">${formatBRL(houseNet)}</p>
+          </div>
+        `;
+      } else {
+        const myCount = visibleSessions.length;
+        const myEarnings = visibleSessions.reduce((acc, s) => {
+          if (s.therapist === currentUser.name) return acc + Number(s.comm1 || 0);
+          if (s.partner === currentUser.name) return acc + Number(s.comm2 || 0);
+          return acc;
+        }, 0);
+        const staffObj = staffList.find(m => m.name === currentUser.name);
+        const isExempt = staffObj && (staffObj.type === "gerente_isenta" || staffObj.type === "avulsa");
+        const metaLabel = isExempt ? "Isenta" : `${myCount}/8`;
+
+        document.getElementById("kpi-cards").innerHTML = `
+          <div class="glass-card rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Meus Clientes</p>
+            <p class="text-lg font-bold mt-0.5">${myCount}</p>
+          </div>
+          <div class="glass-card rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Meta Semanal</p>
+            <p class="text-lg font-bold mt-0.5">${metaLabel}</p>
+          </div>
+          <div class="glass-card rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Minha Comissão</p>
+            <p class="text-sm sm:text-base font-bold mt-0.5">${formatBRL(myEarnings)}</p>
+          </div>
+        `;
+      }
+
+      // Lista
+      if (visibleSessions.length === 0) {
+        document.getElementById("sessions-list").innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center text-xs text-neutral-500">
+            Nenhum atendimento registrado nesta semana ainda.
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById("sessions-list").innerHTML = visibleSessions.map(s => {
+        const dateBr = s.date.split("-").reverse().slice(0, 2).join("/");
+        const displayName = s.service === "4 Mãos" ? `${s.therapist} + ${s.partner}` : s.therapist;
+        const myValue = isManager
+          ? formatBRL(s.totalCharged)
+          : formatBRL(s.therapist === currentUser.name ? s.comm1 : s.comm2);
+
+        return `
+          <div class="glass-card rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">${displayName}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${s.payment}</span>
+              </div>
+              <p class="text-xs text-neutral-400">
+                ${dateBr} às ${s.time} • <span class="text-neutral-200">${s.service}</span>
+                ${s.client ? `• ${s.client}` : ""}
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-bold text-white">${myValue}</p>
+              ${s.cardFee > 0 && isManager ? `<p class="text-[10px] text-neutral-400">+R$ 30 cartão</p>` : ""}
+              ${isManager ? `<button onclick="deleteSession('${s.id}')" class="text-[10px] text-neutral-500 hover:text-red-400 mt-1">Excluir</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBookings() {
+      const filterDate = document.getElementById("schedule-filter-date").value;
+      const dayBookings = bookingsList.filter(b =>
+        b.unit === currentUser.unit && b.date === filterDate && b.status !== "cancelado"
+      );
+
+      if (dayBookings.length === 0) {
+        document.getElementById("bookings-list").innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center text-xs text-neutral-500">
+            Nenhum horário agendado para esta data.
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById("bookings-list").innerHTML = dayBookings.map(b => {
+        const isDone = b.status === "concluido";
+        return `
+          <div class="glass-card rounded-xl p-3.5 flex items-center justify-between gap-3 ${isDone ? 'opacity-60' : ''}">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white">${b.time}</span>
+                <span class="text-xs font-medium text-neutral-200">${b.therapist}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${b.room}</span>
+              </div>
+              <p class="text-xs text-neutral-400">${b.service} ${b.client ? `• Cliente: ${b.client}` : ""}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${isDone
+                ? `<span class="text-[10px] px-2 py-1 rounded bg-white text-black font-semibold">Realizado ✓</span>`
+                : `<button onclick="convertBookingToSession('${b.id}')" class="btn-primary px-3 py-1.5 rounded-lg text-[11px]">Atender</button>
+                   <button onclick="cancelBooking('${b.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-1">✕</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFinance() {
+      if (!currentUser || currentUser.role !== "manager") return;
+      const week = getCurrentWeekBounds();
+      const weekSessions = sessionsList.filter(s =>
+        s.unit === currentUser.unit && s.date >= week.startStr && s.date <= week.endStr
+      );
+      const weekExpenses = expensesList.filter(e =>
+        e.unit === currentUser.unit && e.date >= week.startStr && e.date <= week.endStr
+      );
+
+      const totalGross = weekSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+      const totalCardFees = weekSessions.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
+      const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
+      const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      // Apuração por terapeuta
+      const unitStaff = staffList.filter(s => !s.unit || s.unit === currentUser.unit);
+      let totalPenaltiesCollected = 0;
+
+      const payrollHtml = unitStaff.map(member => {
+        const mySessions = weekSessions.filter(s => s.therapist === member.name || s.partner === member.name);
+        const count = mySessions.length;
+        const grossComm = mySessions.reduce((acc, s) => {
+          if (s.therapist === member.name) return acc + Number(s.comm1 || 0);
+          if (s.partner === member.name) return acc + Number(s.comm2 || 0);
+          return acc;
+        }, 0);
+
+        const isExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
+        const penalty = (!isExempt && count < 8) ? 110 : 0;
+        totalPenaltiesCollected += penalty;
+        const netPay = Math.max(0, grossComm - penalty);
+
+        return `
+          <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold text-white">${member.name}</p>
+              <p class="text-[11px] text-neutral-400 mt-0.5">
+                Atendimentos: <strong class="text-white">${count}</strong> ${isExempt ? "(Isenta)" : "/ 8"}
+                ${penalty > 0 ? `<span class="text-red-400 ml-1">(-R$ 110 meta)</span>` : ""}
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-neutral-400">Repasse Líquido</p>
+              <p class="text-sm font-bold text-white">${formatBRL(netPay)}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("team-payroll-list").innerHTML = payrollHtml;
+
+      // Bônus gerência (R$ 200 fixo + bônus a partir de R$ 7k)
+      const managerFixed = 200;
+      const managerBonus = totalGross >= 7000 ? Math.floor((totalGross - 7000) / 1000) * 100 + 100 : 0;
+      const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - totalExpenses - managerFixed - managerBonus;
+
+      document.getElementById("finance-summary-card").innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-black p-3 rounded-xl border border-neutral-800">
+            <span class="text-neutral-400 block">Faturamento Bruto</span>
+            <strong class="text-base text-white">${formatBRL(totalGross)}</strong>
+          </div>
+          <div class="bg-black p-3 rounded-xl border border-neutral-800">
+            <span class="text-neutral-400 block">Taxas Cartão (+R$ 30)</span>
+            <strong class="text-base text-white">${formatBRL(totalCardFees)}</strong>
+          </div>
+          <div class="bg-black p-3 rounded-xl border border-neutral-800">
+            <span class="text-neutral-400 block">Multas Meta Recebidas</span>
+            <strong class="text-base text-white">${formatBRL(totalPenaltiesCollected)}</strong>
+          </div>
+          <div class="bg-black p-3 rounded-xl border border-neutral-800">
+            <span class="text-neutral-400 block">Despesas da Semana</span>
+            <strong class="text-base text-neutral-300">- ${formatBRL(totalExpenses)}</strong>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs">
+          <span class="text-neutral-400">Gerência (Fixo R$ 200 + Bônus):</span>
+          <strong class="text-white">${formatBRL(managerFixed + managerBonus)}</strong>
+        </div>
+        <div class="bg-white text-black rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider">Saldo Líquido Clínica</span>
+          <span class="text-lg font-bold">${formatBRL(finalHouseBalance)}</span>
+        </div>
+      `;
+
+      document.getElementById("expenses-list").innerHTML = weekExpenses.length
+        ? weekExpenses.map(e => `
+            <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
+              <span>${e.desc} <span class="text-neutral-500">(${e.date.split('-').reverse().slice(0,2).join('/')})</span></span>
+              <div class="flex items-center gap-3">
+                <strong class="text-white">${formatBRL(e.amount)}</strong>
+                <button onclick="deleteExpense('${e.id}')" class="text-neutral-500 hover:text-red-400">✕</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-neutral-500">Nenhuma despesa lançada nesta semana.</p>`;
+    }
+
+    function renderMessages() {
+      const unitMsgs = messagesList.filter(m => m.unit === currentUser.unit);
+      document.getElementById("messages-list").innerHTML = unitMsgs.length
+        ? unitMsgs.map(m => `
+            <div class="glass-card rounded-xl p-3.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">${m.author}</span>
+                <span class="text-[10px] text-neutral-500">${new Date(m.createdAt).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}</span>
+              </div>
+              <p class="text-xs text-neutral-300">${m.text}</p>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-neutral-500 text-center py-4">Nenhuma dúvida ou recado enviado ainda.</p>`;
+    }
+
+    // EXPORTAÇÃO DE BACKUP CSV
+    window.exportCSV = () => {
+      const week = getCurrentWeekBounds();
+      const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor Base", "Taxa Cartao", "Total Cobrado", "Parte Casa"]];
+      sessionsList.filter(s => s.unit === currentUser.unit).forEach(s => {
+        rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.totalCharged, s.houseShare]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(";")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `LIFE_Fechamento_${currentUser.unit}_${week.startStr}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    // EVENTO DE TROCA DE UNIDADE NO LOGIN
+    document.getElementById("login-unit").addEventListener("change", populateStaffDropdowns);
+
+    initSystem();
+  </script>
+</body>
+</html>
