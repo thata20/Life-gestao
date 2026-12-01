@@ -24,6 +24,10 @@
       color: #FFFFFF !important;
       border: 1px solid #333333 !important;
     }
+    input:disabled, select:disabled {
+      opacity: 0.65 !important;
+      cursor: not-allowed !important;
+    }
     input:focus, select:focus, textarea:focus {
       outline: none !important;
       border-color: #FFFFFF !important;
@@ -106,16 +110,22 @@
           </select>
         </div>
 
-        <div id="therapist-select-box">
-          <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Selecione seu Nome</label>
-          <select id="login-therapist-name" class="w-full rounded-xl px-3.5 py-3 text-sm">
-            <option value="">Carregando equipe...</option>
-          </select>
+        <div id="therapist-select-box" class="space-y-3">
+          <div>
+            <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Selecione seu Nome</label>
+            <select id="login-therapist-name" class="w-full rounded-xl px-3.5 py-3 text-sm">
+              <option value="">Carregando equipe...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">Seu PIN Pessoal (4 dígitos)</label>
+            <input type="password" inputmode="numeric" id="login-therapist-pin" maxlength="6" placeholder="Digite seu PIN (Inicial: 0000)" class="w-full rounded-xl px-3.5 py-3 text-sm tracking-widest" />
+          </div>
         </div>
 
         <div id="manager-pin-box" class="hidden">
           <label class="block text-xs text-neutral-400 uppercase tracking-wider mb-1.5">PIN da Gerência</label>
-          <input type="password" id="login-pin" maxlength="6" placeholder="Digite o PIN (Padrão: 1234)" class="w-full rounded-xl px-3.5 py-3 text-sm tracking-widest" />
+          <input type="password" inputmode="numeric" id="login-pin" maxlength="6" placeholder="Digite o PIN (Padrão: 1234)" class="w-full rounded-xl px-3.5 py-3 text-sm tracking-widest" />
         </div>
 
         <button onclick="handleLogin()" class="w-full btn-primary rounded-xl py-3.5 text-sm uppercase tracking-wider mt-2">
@@ -290,11 +300,12 @@
 
       <!-- Gestão de Equipe e Configurações (Gerência) -->
       <div id="manager-settings-box" class="hidden glass-card rounded-2xl p-4 space-y-4 mt-6">
-        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Cadastro de Equipe & Isenções</h3>
-        <p class="text-[11px] text-neutral-400">Apenas Thaís e terapeutas avulsas/convidadas possuem isenção da taxa de meta (R$ 110). Demais gerentes/terapeutas seguem a meta padrão de 8 clientes.</p>
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Cadastro de Equipe, PINs & Isenções</h3>
+        <p class="text-[11px] text-neutral-400">Defina um PIN pessoal de 4 dígitos para cada terapeuta acessar apenas a própria conta. Apenas Thaís e terapeutas avulsas/convidadas possuem isenção da taxa de meta (R$ 110).</p>
         
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input type="text" id="new-staff-name" placeholder="Nome (ex: Karol)" class="rounded-xl px-3 py-2 text-xs" />
+          <input type="text" inputmode="numeric" id="new-staff-pin" maxlength="6" placeholder="PIN (ex: 1234)" class="rounded-xl px-3 py-2 text-xs" />
           <select id="new-staff-type" class="rounded-xl px-3 py-2 text-xs">
             <option value="fixa">Fixa (Meta 8 clientes)</option>
             <option value="avulsa">Avulsa / Convidada (Isenta)</option>
@@ -577,11 +588,11 @@
     };
 
     const DEFAULT_STAFF = [
-      { name: "Thaís", type: "gerente_isenta", unit: "Botafogo" },
-      { name: "Karol", type: "fixa", unit: "Botafogo" },
-      { name: "Luna", type: "fixa", unit: "Botafogo" },
-      { name: "Maya", type: "fixa", unit: "Botafogo" },
-      { name: "Verenah (Avulsa)", type: "avulsa", unit: "Botafogo" }
+      { name: "Thaís", type: "gerente_isenta", unit: "Botafogo", pin: "1234" },
+      { name: "Karol", type: "fixa", unit: "Botafogo", pin: "0000" },
+      { name: "Luna", type: "fixa", unit: "Botafogo", pin: "0000" },
+      { name: "Maya", type: "fixa", unit: "Botafogo", pin: "0000" },
+      { name: "Verenah (Avulsa)", type: "avulsa", unit: "Botafogo", pin: "0000" }
     ];
 
     function getTodayStr() {
@@ -670,16 +681,21 @@
       document.getElementById("book-therapist").innerHTML = optionsHtml;
 
       const mgmtHtml = listToUse.map(s => {
+        const currentPin = s.pin || "0000";
         const badge = (s.type === 'gerente_isenta' || s.type === 'avulsa')
           ? `<span class="text-[10px] px-2 py-0.5 rounded bg-white text-black font-semibold">Isenta de Meta</span>`
           : `<span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">Meta 8 Clientes</span>`;
         return `
-          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs gap-2">
             <div>
               <span class="font-medium text-white">${s.name}</span>
-              <span class="ml-2">${badge}</span>
+              <span class="ml-1.5">${badge}</span>
+              <span class="block text-[10px] text-neutral-400 mt-0.5">PIN de acesso: <strong class="text-white">${currentPin}</strong></span>
             </div>
-            <button onclick="removeStaff('${s.id}')" class="text-neutral-500 hover:text-red-400 text-xs">Remover</button>
+            <div class="flex items-center gap-2">
+              <button onclick="editStaffPin('${s.id}', '${s.name}', '${currentPin}')" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px]">PIN</button>
+              <button onclick="removeStaff('${s.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-1">✕</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -699,13 +715,23 @@
       if (role === "manager") {
         const pin = document.getElementById("login-pin").value.trim();
         if (pin !== appSettings.pin) {
-          alert("PIN incorreto. Tente novamente.");
+          alert("PIN da Gerência incorreto. Tente novamente.");
           return;
         }
         currentUser = { role: "manager", name: "Thaís (Gerência)", unit };
       } else {
         const name = document.getElementById("login-therapist-name").value;
+        const enteredPin = document.getElementById("login-therapist-pin").value.trim();
         if (!name) return alert("Selecione seu nome.");
+
+        const staffMember = staffList.find(s => s.name === name && (!s.unit || s.unit === unit))
+          || staffList.find(s => s.name === name);
+        const expectedPin = (staffMember && staffMember.pin) ? String(staffMember.pin).trim() : "0000";
+
+        if (enteredPin !== expectedPin) {
+          alert("PIN pessoal incorreto. Peça seu PIN de 4 dígitos à Gerência.");
+          return;
+        }
         currentUser = { role: "therapist", name, unit };
       }
 
@@ -742,6 +768,7 @@
       document.getElementById("bottom-nav").classList.add("hidden");
       document.getElementById("btn-logout").classList.add("hidden");
       document.getElementById("login-pin").value = "";
+      document.getElementById("login-therapist-pin").value = "";
     };
 
     window.switchTab = (tabName) => {
@@ -762,10 +789,18 @@
     };
 
     window.openSessionModal = (prefill = null) => {
+      const therapistSelect = document.getElementById("sess-therapist");
       document.getElementById("sess-date").value = prefill?.date || getTodayStr();
       document.getElementById("sess-time").value = prefill?.time || new Date().toTimeString().slice(0, 5);
-      if (prefill?.therapist) document.getElementById("sess-therapist").value = prefill.therapist;
-      else if (currentUser.role === "therapist") document.getElementById("sess-therapist").value = currentUser.name;
+
+      if (currentUser.role === "therapist") {
+        therapistSelect.value = currentUser.name;
+        therapistSelect.disabled = true;
+      } else {
+        therapistSelect.disabled = false;
+        if (prefill?.therapist) therapistSelect.value = prefill.therapist;
+      }
+
       if (prefill?.room) document.getElementById("sess-room").value = prefill.room;
       if (prefill?.client) document.getElementById("sess-client").value = prefill.client;
       handleServiceChange();
@@ -832,7 +867,9 @@
     window.saveSession = async () => {
       const date = document.getElementById("sess-date").value;
       const time = document.getElementById("sess-time").value;
-      const therapist = document.getElementById("sess-therapist").value;
+      const therapist = currentUser.role === "therapist"
+        ? currentUser.name
+        : document.getElementById("sess-therapist").value;
       const room = document.getElementById("sess-room").value;
       const sel = document.getElementById("sess-service");
       const service = sel.value;
@@ -973,10 +1010,24 @@
 
     window.addStaffMember = async () => {
       const name = document.getElementById("new-staff-name").value.trim();
+      const rawPin = document.getElementById("new-staff-pin").value.trim();
+      const pin = rawPin || "0000";
       const type = document.getElementById("new-staff-type").value;
-      if (!name) return;
-      await addDoc(collection(db, "equipe"), { name, type, unit: currentUser.unit });
+      if (!name) return alert("Digite o nome da terapeuta.");
+      if (pin.length < 4) return alert("O PIN deve ter pelo menos 4 dígitos.");
+
+      await addDoc(collection(db, "equipe"), { name, type, pin, unit: currentUser.unit });
       document.getElementById("new-staff-name").value = "";
+      document.getElementById("new-staff-pin").value = "";
+    };
+
+    window.editStaffPin = async (id, name, currentPin) => {
+      const newPin = prompt(`Novo PIN de 4 dígitos para ${name}:`, currentPin);
+      if (newPin === null) return;
+      const cleanPin = newPin.trim();
+      if (cleanPin.length < 4) return alert("O PIN deve ter pelo menos 4 dígitos.");
+      await updateDoc(doc(db, "equipe", id), { pin: cleanPin });
+      alert(`PIN de ${name} atualizado para ${cleanPin}!`);
     };
 
     window.removeStaff = async (id) => {
@@ -987,7 +1038,7 @@
       const newPin = document.getElementById("settings-pin-input").value.trim();
       if (newPin.length < 4) return alert("O PIN deve ter pelo menos 4 dígitos.");
       await setDoc(doc(db, "config", "geral"), { ...appSettings, pin: newPin });
-      alert("PIN atualizado com sucesso!");
+      alert("PIN da Gerência atualizado com sucesso!");
     };
 
     function renderAll() {
@@ -1273,7 +1324,7 @@
           </div>
         </div>
         <div class="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs">
-          <span class="text-neutral-400">Gerência (Fixo R$ 200 + Bónus):</span>
+          <span class="text-neutral-400">Gerência (Fixo R$ 200 + Bônus):</span>
           <strong class="text-white">${formatBRL(managerFixed + managerBonus)}</strong>
         </div>
         <div class="bg-white text-black rounded-xl p-3 flex items-center justify-between">
@@ -1332,4 +1383,3 @@
   </script>
 </body>
 </html>
-
