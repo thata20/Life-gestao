@@ -317,11 +317,11 @@
       </div>
     </section>
 
-    <!-- ABA 4: TABELA OFICIAL, RECADOS & EQUIPE -->
+    <!-- ABA 4: TABELA OFICIAL & EQUIPE -->
     <section id="tab-messages" class="hidden space-y-4">
       <div>
-        <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Canal Interno</h2>
-        <p class="text-xs text-neutral-400">Valores À Vista e Cartão/Pix, dúvidas operacionais e recados</p>
+        <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Equipe</h2>
+        <p class="text-xs text-neutral-400">Valores À Vista e Cartão/Pix, regras da semana e cadastro da equipe</p>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
@@ -381,16 +381,13 @@
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-3">
-        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold" id="msg-form-title">Enviar Dúvida / Recado para Gerência</h3>
-        <textarea id="msg-input" rows="2" placeholder="Escreva sua dúvida sobre horário, sala, vale ou lançamento..." class="w-full rounded-xl p-3 text-xs"></textarea>
-        <div class="flex justify-end gap-2">
-          <button onclick="updatePinnedNotice()" id="btn-pin-notice" class="hidden btn-secondary px-3 py-2 rounded-xl text-xs">Fixar no Topo</button>
-          <button onclick="sendMessage()" class="btn-primary px-4 py-2 rounded-xl text-xs">Enviar Mensagem</button>
+      <div id="manager-notice-editor" class="hidden glass-card rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Atualizar Comunicado Fixo</h3>
+        <textarea id="msg-input" rows="2" placeholder="Digite um comunicado para fixar no topo..." class="w-full rounded-xl p-3 text-xs"></textarea>
+        <div class="flex justify-end">
+          <button onclick="updatePinnedNotice()" id="btn-pin-notice" class="btn-primary px-4 py-2 rounded-xl text-xs">Fixar no Topo</button>
         </div>
       </div>
-
-      <div id="messages-list" class="space-y-2.5"></div>
 
       <div id="manager-settings-box" class="hidden glass-card rounded-2xl p-4 space-y-4 mt-6">
         <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Cadastro de Equipe, PINs & Isenções</h3>
@@ -450,8 +447,8 @@
         <span class="text-[10px] font-medium">Fechamento</span>
       </button>
       <button onclick="switchTab('messages')" id="nav-messages" class="flex flex-col items-center gap-1 py-1 text-neutral-500">
-        <span class="text-base">✉</span>
-        <span class="text-[10px] font-medium">Tabela & Avisos</span>
+        <span class="text-base">☰</span>
+        <span class="text-[10px] font-medium">Tabela & Equipe</span>
       </button>
     </div>
   </nav>
@@ -749,9 +746,9 @@
     let sessionsList = [];
     let bookingsList = [];
     let expensesList = [];
-    let messagesList = [];
     let lockedWeeksMap = {};
     let weekExemptionsMap = {};
+    let weekPrizeOverridesMap = {};
     let pendingReceiptBase64 = "";
     let appSettings = {
       pin: "1234",
@@ -770,6 +767,13 @@
 
     function isAdminRole(role) {
       return role === "manager" || role === "owner";
+    }
+
+    function calculateWeeklyPrize(totalWeek) {
+      const amount = Number(totalWeek || 0);
+      if (amount < 7000) return 0;
+      const extraThousands = Math.floor((amount - 7000) / 1000);
+      return 100 + (extraThousands * 50);
     }
 
     function getUnitManagerPin(unitName) {
@@ -1002,6 +1006,14 @@
         if (currentUser) renderAll();
       });
 
+      onSnapshot(collection(db, "premios_semana"), (snap) => {
+        weekPrizeOverridesMap = {};
+        snap.docs.forEach(d => {
+          weekPrizeOverridesMap[d.id] = d.data();
+        });
+        if (currentUser) renderFinance();
+      });
+
       onSnapshot(collection(db, "equipe"), async (snap) => {
         if (snap.empty) {
           for (const member of DEFAULT_STAFF) {
@@ -1027,11 +1039,6 @@
       onSnapshot(query(collection(db, "despesas"), orderBy("date", "asc")), (snap) => {
         expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (currentUser) renderFinance();
-      });
-
-      onSnapshot(query(collection(db, "mensagens"), orderBy("createdAt", "desc")), (snap) => {
-        messagesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (currentUser) renderMessages();
       });
     }
 
@@ -1186,12 +1193,10 @@
         navGrid.classList.add("grid-cols-3");
       }
 
+      document.getElementById("manager-notice-editor").classList.toggle("hidden", !isAdmin);
       document.getElementById("manager-settings-box").classList.toggle("hidden", !isAdmin);
       document.getElementById("owner-master-pin-box").classList.toggle("hidden", !isOwner);
       document.getElementById("btn-pin-notice").classList.toggle("hidden", !isAdmin);
-      document.getElementById("msg-form-title").innerText = isAdmin
-        ? "Enviar Comunicado / Resposta para Equipe"
-        : "Enviar Dúvida / Recado para Gerência";
 
       syncSettingsPinInputs();
       populateStaffDropdowns();
@@ -1268,6 +1273,36 @@
       });
     };
 
+    window.editWeekPrizeOverride = async (unitName, weekStartStr, autoPrize, currentOverride) => {
+      if (!isAdminRole(currentUser.role)) return;
+      const startValue = (currentOverride !== null && currentOverride !== undefined) ? String(currentOverride) : "";
+      const input = prompt(
+        `Valor do Prêmio da semana (base calculada: ${formatBRL(autoPrize)}).\nDigite um valor personalizado (ex: 250) ou deixe vazio para usar a regra automática:`,
+        startValue
+      );
+      if (input === null) return;
+
+      const docId = `${unitName}_${weekStartStr}`;
+      const trimmed = input.trim();
+      if (trimmed === "") {
+        await deleteDoc(doc(db, "premios_semana", docId));
+        return;
+      }
+
+      const parsed = Number(trimmed.replace(",", "."));
+      if (Number.isNaN(parsed) || parsed < 0) {
+        alert("Digite um valor válido em reais.");
+        return;
+      }
+
+      await setDoc(doc(db, "premios_semana", docId), {
+        unit: unitName,
+        weekStart: weekStartStr,
+        customPrize: parsed,
+        updatedAt: Date.now()
+      });
+    };
+
     window.logout = () => {
       currentUser = null;
       document.getElementById("login-screen").classList.remove("hidden");
@@ -1300,7 +1335,7 @@
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
 
       if (!isAdminRole(currentUser.role) && isWeekLocked(targetUnit, week.startStr)) {
-        alert("Esta semana já foi encerrada pela Gerência. Caso precise corrigir algo, envie um recado para a Gerência.");
+        alert("Esta semana já foi encerrada pela Gerência. Caso precise corrigir algo, avise a Gerência pelo WhatsApp.");
         return;
       }
 
@@ -1716,20 +1751,6 @@
       if (confirm("Remover lançamento?")) await deleteDoc(doc(db, "despesas", id));
     };
 
-    window.sendMessage = async () => {
-      const text = document.getElementById("msg-input").value.trim();
-      const targetUnit = activeUnitFilter === "ALL" ? "Rede Geral" : activeUnitFilter;
-      if (!text) return;
-      await addDoc(collection(db, "mensagens"), {
-        unit: targetUnit,
-        author: currentUser.name,
-        role: currentUser.role,
-        text,
-        createdAt: Date.now()
-      });
-      document.getElementById("msg-input").value = "";
-    };
-
     window.updatePinnedNotice = async () => {
       const text = document.getElementById("msg-input").value.trim();
       if (!text) return alert("Digite o comunicado no campo acima antes de fixar.");
@@ -1865,7 +1886,6 @@
       renderSessionsAndKPIs(week, unitSessions);
       renderBookings();
       renderFinance();
-      renderMessages();
     }
 
     function renderExecutiveDashboard(week, weekSessions) {
@@ -2304,8 +2324,13 @@
       document.getElementById("team-payroll-list").innerHTML = payrollHtml || `<p class="text-xs text-neutral-500">Nenhuma terapeuta cadastrada.</p>`;
 
       const managerFixed = isAllUnits ? 0 : 200;
-      const managerBonus = (!isAllUnits && totalGross >= 7000) ? Math.floor((totalGross - 7000) / 1000) * 100 + 100 : 0;
-      const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - totalExpenses - managerFixed - managerBonus;
+      const autoPrize = calculateWeeklyPrize(totalGross);
+      const prizeDocId = `${activeUnitFilter}_${week.startStr}`;
+      const overrideObj = (!isAllUnits && weekPrizeOverridesMap[prizeDocId]) ? weekPrizeOverridesMap[prizeDocId] : null;
+      const hasCustomPrize = overrideObj && typeof overrideObj.customPrize === "number";
+      const managerPrize = isAllUnits ? 0 : (hasCustomPrize ? overrideObj.customPrize : autoPrize);
+
+      const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - totalExpenses - managerFixed - managerPrize;
 
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
@@ -2328,9 +2353,23 @@
           </div>
         </div>
         ${!isAllUnits ? `
-          <div class="pt-2 border-t border-neutral-800 flex items-center justify-between text-xs">
-            <span class="text-neutral-400">Gerência (Fixo R$ 200 + Bônus):</span>
-            <strong class="text-white">${formatBRL(managerFixed + managerBonus)}</strong>
+          <div class="pt-2 border-t border-neutral-800 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-neutral-400">Gerência (Fixo):</span>
+              <strong class="text-white">${formatBRL(managerFixed)}</strong>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-neutral-400">Prêmio da Semana (R$ 7k = R$ 100 • +R$ 1k = +R$ 50):</span>
+                ${hasCustomPrize ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200">Ajustado</span>` : ""}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <strong class="text-white">${formatBRL(managerPrize)}</strong>
+                <button onclick="editWeekPrizeOverride('${activeUnitFilter}', '${week.startStr}', ${autoPrize}, ${hasCustomPrize ? overrideObj.customPrize : 'null'})" class="btn-secondary px-2 py-0.5 rounded text-[10px]">
+                  Ajustar
+                </button>
+              </div>
+            </div>
           </div>
         ` : ""}
         <div class="bg-white text-black rounded-xl p-3 flex items-center justify-between">
@@ -2364,22 +2403,6 @@
             `;
           }).join("")
         : `<p class="text-xs text-neutral-500">Nenhuma despesa, reembolso ou vale lançado neste ciclo.</p>`;
-    }
-
-    function renderMessages() {
-      const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const unitMsgs = messagesList.filter(m => isAllUnits || m.unit === activeUnitFilter || m.unit === "Rede Geral");
-      document.getElementById("messages-list").innerHTML = unitMsgs.length
-        ? unitMsgs.map(m => `
-            <div class="glass-card rounded-xl p-3.5 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white">${m.author} ${isAllUnits ? `(${m.unit})` : ""}</span>
-                <span class="text-[10px] text-neutral-500">${new Date(m.createdAt).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}</span>
-              </div>
-              <p class="text-xs text-neutral-300">${m.text}</p>
-            </div>
-          `).join("")
-        : `<p class="text-xs text-neutral-500 text-center py-4">Nenhuma dúvida ou recado enviado ainda.</p>`;
     }
 
     window.exportCSV = () => {
