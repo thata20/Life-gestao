@@ -741,6 +741,8 @@
       "Castelo", "Copacabana", "Ipanema", "Niterói", "Recreio", "Tijuca"
     ];
 
+    const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
     let staffList = [];
@@ -786,6 +788,16 @@
     function toLocalDateStr(d) {
       const offset = d.getTimezoneOffset() * 60000;
       return new Date(d - offset).toISOString().split("T")[0];
+    }
+
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      const dayName = WEEKDAYS_SHORT[dt.getDay()];
+      const dd = String(d).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      return `${dd}/${mm} (${dayName})`;
     }
 
     function getWeekBoundsForDate(baseDate) {
@@ -923,8 +935,6 @@
 
       const map = {};
       let totalCount = 0;
-      let totalBase = 0;
-      let totalServiceCharged = 0;
 
       sessions.forEach(s => {
         const key = s.service || "Outros";
@@ -933,10 +943,7 @@
         map[key].count += 1;
         map[key].base += Number(s.basePrice || 0);
         map[key].charged += serviceCharged;
-
         totalCount += 1;
-        totalBase += Number(s.basePrice || 0);
-        totalServiceCharged += serviceCharged;
       });
 
       const sorted = Object.entries(map).sort((a, b) => b[1].count - a[1].count || b[1].base - a[1].base);
@@ -957,14 +964,8 @@
       return `
         ${rowsHtml}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
-          <div>
-            <span class="font-bold uppercase tracking-wider text-white">Total Todas as Massagens</span>
-            <span class="block text-[10px] text-neutral-300">${totalCount} massagens realizadas</span>
-          </div>
-          <div class="text-right">
-            <strong class="text-base text-white">${formatBRL(totalBase)}</strong>
-            ${totalServiceCharged > totalBase ? `<span class="block text-[10px] text-neutral-400">Tabela Cartão/Pix: ${formatBRL(totalServiceCharged)}</span>` : ""}
-          </div>
+          <span class="font-bold uppercase tracking-wider text-white">Total de Massagens</span>
+          <strong class="text-base text-white">${totalCount} ${totalCount === 1 ? "massagem" : "massagens"}</strong>
         </div>
       `;
     }
@@ -1013,7 +1014,7 @@
         if (currentUser) renderAll();
       });
 
-      onSnapshot(query(collection(db, "atendimentos"), orderBy("date", "desc")), (snap) => {
+      onSnapshot(query(collection(db, "atendimentos"), orderBy("date", "asc")), (snap) => {
         sessionsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (currentUser) renderAll();
       });
@@ -1023,7 +1024,7 @@
         if (currentUser) renderBookings();
       });
 
-      onSnapshot(query(collection(db, "despesas"), orderBy("date", "desc")), (snap) => {
+      onSnapshot(query(collection(db, "despesas"), orderBy("date", "asc")), (snap) => {
         expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (currentUser) renderFinance();
       });
@@ -1815,6 +1816,16 @@
       });
     };
 
+    function sortSessionsChronologically(list) {
+      return [...list].sort((a, b) => {
+        const cmpDate = (a.date || "").localeCompare(b.date || "");
+        if (cmpDate !== 0) return cmpDate;
+        const cmpTime = (a.time || "").localeCompare(b.time || "");
+        if (cmpTime !== 0) return cmpTime;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+    }
+
     function renderAll() {
       const week = getSelectedWeekBounds();
       document.getElementById("week-range-label").innerText = week.label;
@@ -1840,8 +1851,10 @@
         newSessionBtn.innerText = "+ Novo Atendimento";
       }
 
-      const unitSessions = sessionsList.filter(s =>
-        (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr
+      const unitSessions = sortSessionsChronologically(
+        sessionsList.filter(s =>
+          (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr
+        )
       );
 
       if (currentUser.role === "owner") {
@@ -1958,7 +1971,7 @@
       weekSessions.forEach(s => {
         const key = `${s.date}_${s.time}_${s.room}`;
         if (seenSlots[key]) {
-          alerts.push(`Conflito de Sala: ${s.room} lançada duas vezes em ${s.date.split('-').reverse().join('/')} às ${s.time}.`);
+          alerts.push(`Conflito de Sala: ${s.room} lançada duas vezes em ${formatDateWithWeekday(s.date)} às ${s.time}.`);
         }
         seenSlots[key] = true;
       });
@@ -2082,7 +2095,7 @@
       }
 
       document.getElementById("sessions-list").innerHTML = visibleSessions.map(s => {
-        const dateBr = s.date.split("-").reverse().slice(0, 2).join("/");
+        const dateWithDay = formatDateWithWeekday(s.date);
         const displayName = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
         const myComm = s.therapist === currentUser.name ? s.comm1 : s.comm2;
         const displayValue = isAdmin ? formatBRL(s.totalCharged) : formatBRL(myComm);
@@ -2123,7 +2136,7 @@
                 ${tipBadge}
               </div>
               <p class="text-xs text-neutral-400">
-                ${dateBr} às ${s.time} • <span class="text-neutral-200">${s.service}</span>
+                <span class="text-neutral-200 font-medium">${dateWithDay}</span> às ${s.time} • <span class="text-neutral-200">${s.service}</span>
                 ${s.client ? `• ${s.client}` : ""}
               </p>
             </div>
@@ -2188,8 +2201,10 @@
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
 
-      const weekSessions = sessionsList.filter(s =>
-        (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr
+      const weekSessions = sortSessionsChronologically(
+        sessionsList.filter(s =>
+          (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr
+        )
       );
       const weekExpenses = expensesList.filter(e =>
         (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr
@@ -2338,7 +2353,7 @@
                 <div>
                   <span>${e.desc}</span>
                   ${badgeHtml}
-                  <span class="text-neutral-500 ml-1">(${e.date.split('-').reverse().slice(0,2).join('/')}${isAllUnits ? ` • ${e.unit}` : ""})</span>
+                  <span class="text-neutral-500 ml-1">(${formatDateWithWeekday(e.date)}${isAllUnits ? ` • ${e.unit}` : ""})</span>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
                   ${e.receiptUrl ? `<button onclick="openReceiptViewer('${e.id}')" class="btn-secondary px-2 py-1 rounded text-[10px]">Ver Notinha</button>` : ""}
@@ -2371,11 +2386,11 @@
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
       const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor A Vista", "Dif. Cartao/Pix", "Caixinha T1", "Caixinha T2", "Total Cobrado", "Parte Casa"]];
-      sessionsList
-        .filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)
-        .forEach(s => {
-          rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.tip1 ?? s.tip ?? 0, s.tip2 ?? 0, s.totalCharged, s.houseShare]);
-        });
+      sortSessionsChronologically(
+        sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)
+      ).forEach(s => {
+        rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.tip1 ?? s.tip ?? 0, s.tip2 ?? 0, s.totalCharged, s.houseShare]);
+      });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(";")).join("\n");
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
