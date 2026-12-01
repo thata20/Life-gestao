@@ -104,7 +104,7 @@
           <select id="login-role" onchange="toggleLoginFields()" class="w-full rounded-xl px-3.5 py-3 text-sm">
             <option value="therapist">Terapeuta (Lançamentos & Agenda)</option>
             <option value="manager">Gerência da Unidade (Caixa & Equipe)</option>
-            <option value="owner">Diretoria / Dono (Visão Geral da Rede)</option>
+            <option value="owner">Diretoria / Dono (Visão Executiva da Rede)</option>
           </select>
         </div>
 
@@ -173,7 +173,7 @@
       </div>
     </div>
 
-    <!-- MURAL DE AVISOS FIXO -->
+    <!-- MURAL DE AVISOS FIXO (OCULTO PARA O DONO PARA DEIXAR A TELA EXECUTIVA MAIS LIMPA) -->
     <div id="pinned-notice-banner" class="glass-card-elevated rounded-xl p-3.5 flex items-start justify-between gap-3">
       <div class="flex items-start gap-2.5">
         <span class="text-white text-sm mt-0.5">◈</span>
@@ -184,10 +184,53 @@
       </div>
     </div>
 
-    <!-- ALERTAS INTELIGENTES DE AUDITORIA (GERÊNCIA / DIRETORIA) -->
+    <!-- ALERTAS INTELIGENTES DE AUDITORIA (GERÊNCIA) -->
     <div id="audit-alerts-box" class="hidden space-y-2"></div>
 
-    <!-- ABA 1: LANÇAMENTOS & ATENDIMENTOS -->
+    <!-- ABA 0: PAINEL EXECUTIVO (EXCLUSIVO DIRETORIA / DONO) -->
+    <section id="tab-executive" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold tracking-wide">Painel Executivo da Rede</h2>
+          <p class="text-xs text-neutral-400" id="exec-subtitle">Indicadores consolidados, unidades e massagens</p>
+        </div>
+        <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs">
+          Exportar CSV
+        </button>
+      </div>
+
+      <!-- KPIs Executivos com Comparativo Semanal -->
+      <div id="exec-kpis-box"></div>
+
+      <!-- Ranking Visual das 10 Unidades -->
+      <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Desempenho por Unidade (10 Clínicas)</h3>
+          <span class="text-[10px] text-neutral-400">Bruto & Nº de Massagens</span>
+        </div>
+        <div id="exec-units-bars" class="space-y-3"></div>
+      </div>
+
+      <!-- Conferência por Forma de Pagamento (Executivo) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
+          <span class="text-[10px] text-neutral-400">Base + Taxas (+R$ 30)</span>
+        </div>
+        <div id="exec-payment-breakdown" class="space-y-2"></div>
+      </div>
+
+      <!-- Quantidade & Total por Tipo de Massagem (Executivo) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Massagens Realizadas no Ciclo</h3>
+          <span class="text-[10px] text-neutral-400">Quantidade & Faturamento</span>
+        </div>
+        <div id="exec-service-breakdown" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 1: LANÇAMENTOS & ATENDIMENTOS (TERAPEUTA & GERÊNCIA) -->
     <section id="tab-sessions" class="space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -208,7 +251,7 @@
       </div>
     </section>
 
-    <!-- ABA 2: AGENDA DE SALAS & HORÁRIOS -->
+    <!-- ABA 2: AGENDA DE SALAS & HORÁRIOS (TERAPEUTA & GERÊNCIA - OCULTA PARA O DONO) -->
     <section id="tab-schedule" class="hidden space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -228,12 +271,12 @@
       <div id="bookings-list" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 3: FECHAMENTO SEMANAL & CAIXA (GERÊNCIA / DIRETORIA) -->
+    <!-- ABA 3: FECHAMENTO SEMANAL & CAIXA FINAL (GERÊNCIA & DONO) -->
     <section id="tab-finance" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold tracking-wide">Fechamento Semanal (Sex–Qui)</h2>
-          <p class="text-xs text-neutral-400">Comissões, Taxa Cartão/Pix (+R$ 30) e Metas</p>
+          <h2 class="text-base font-bold tracking-wide">Fechamento Semanal & Caixa Final</h2>
+          <p class="text-xs text-neutral-400">Cartões/Pix, Massagens, Repasses e Saldo Líquido</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-toggle-week-lock" onclick="toggleWeekLock()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">
@@ -245,14 +288,28 @@
         </div>
       </div>
 
+      <!-- Resumo Geral do Caixa -->
       <div class="glass-card rounded-2xl p-4 space-y-3" id="finance-summary-card"></div>
 
-      <!-- RANKING / RESUMO POR UNIDADE (VISÃO DIRETORIA - TODAS AS UNIDADES) -->
-      <div id="units-breakdown-card" class="hidden glass-card rounded-2xl p-4 space-y-3">
-        <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Desempenho por Unidade da Rede</h3>
-        <div id="units-breakdown-list" class="space-y-2"></div>
+      <!-- CONFERÊNCIA DO CAIXA FINAL POR FORMA DE PAGAMENTO -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Caixa Final por Forma de Pagamento</h3>
+          <span class="text-[10px] text-neutral-400">Crédito • Débito • Pix • Dinheiro</span>
+        </div>
+        <div id="finance-payment-breakdown" class="space-y-2"></div>
       </div>
 
+      <!-- RESUMO POR TIPO DE MASSAGEM + TOTAL GERAL -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total por Tipo de Massagem</h3>
+          <span class="text-[10px] text-neutral-400">Qtd & Valor Base</span>
+        </div>
+        <div id="finance-service-breakdown" class="space-y-2"></div>
+      </div>
+
+      <!-- Apuração por Terapeuta -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração por Terapeuta (Meta: 8 Atendimentos)</h3>
@@ -261,6 +318,7 @@
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
 
+      <!-- Despesas e Vales -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas & Vales da Semana</h3>
@@ -390,7 +448,11 @@
 
   <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-black/95 backdrop-blur border-t border-neutral-800 z-40">
-    <div class="max-w-3xl mx-auto grid grid-cols-4 py-2">
+    <div id="bottom-nav-grid" class="max-w-3xl mx-auto grid grid-cols-4 py-2">
+      <button onclick="switchTab('executive')" id="nav-executive" class="hidden flex-col items-center gap-1 py-1 text-white">
+        <span class="text-base">❖</span>
+        <span class="text-[10px] font-medium">Painel Rede</span>
+      </button>
       <button onclick="switchTab('sessions')" id="nav-sessions" class="flex flex-col items-center gap-1 py-1 text-white">
         <span class="text-base">✦</span>
         <span class="text-[10px] font-medium">Atendimentos</span>
@@ -697,12 +759,19 @@
       const thursday = new Date(friday);
       thursday.setDate(friday.getDate() + 6);
 
+      const prevFriday = new Date(friday);
+      prevFriday.setDate(friday.getDate() - 7);
+      const prevThursday = new Date(thursday);
+      prevThursday.setDate(thursday.getDate() - 7);
+
       const startStr = toLocalDateStr(friday);
       const endStr = toLocalDateStr(thursday);
 
       return {
         startStr,
         endStr,
+        prevStartStr: toLocalDateStr(prevFriday),
+        prevEndStr: toLocalDateStr(prevThursday),
         label: `${friday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Sex) até ${thursday.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} (Qui)`
       };
     }
@@ -729,6 +798,107 @@
 
     function formatBRL(val) {
       return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function buildPaymentBreakdownHTML(sessions) {
+      const methods = [
+        { code: "D", label: "Dinheiro (Espécie)" },
+        { code: "P", label: "Pix" },
+        { code: "C", label: "Cartão de Crédito" },
+        { code: "A", label: "Cartão de Débito" }
+      ];
+
+      let grandBase = 0;
+      let grandFees = 0;
+      let grandTotal = 0;
+
+      const rowsHtml = methods.map(m => {
+        const filtered = sessions.filter(s => s.payment === m.code);
+        const count = filtered.length;
+        const baseSum = filtered.reduce((acc, s) => acc + Number(s.basePrice || 0), 0);
+        const feeSum = filtered.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
+        const totalSum = filtered.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+
+        grandBase += baseSum;
+        grandFees += feeSum;
+        grandTotal += totalSum;
+
+        return `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs">
+            <div>
+              <span class="font-bold text-white">${m.label}</span>
+              <span class="text-neutral-400 ml-1.5">(${count}x)</span>
+              ${feeSum > 0 ? `<span class="block text-[10px] text-neutral-400 mt-0.5">Base: ${formatBRL(baseSum)} + Taxa Casa: ${formatBRL(feeSum)}</span>` : ""}
+            </div>
+            <div class="text-right">
+              <strong class="text-sm text-white">${formatBRL(totalSum)}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        ${rowsHtml}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Total Geral Recebido</span>
+            <span class="block text-[10px] text-neutral-400">Base: ${formatBRL(grandBase)} • Taxas (+R$ 30): ${formatBRL(grandFees)}</span>
+          </div>
+          <strong class="text-base text-white">${formatBRL(grandTotal)}</strong>
+        </div>
+      `;
+    }
+
+    function buildServiceBreakdownHTML(sessions) {
+      if (sessions.length === 0) {
+        return `<p class="text-xs text-neutral-500 py-2">Nenhuma massagem registrada neste ciclo.</p>`;
+      }
+
+      const map = {};
+      let totalCount = 0;
+      let totalBase = 0;
+      let totalWithFees = 0;
+
+      sessions.forEach(s => {
+        const key = s.service || "Outros";
+        if (!map[key]) map[key] = { count: 0, base: 0, total: 0 };
+        map[key].count += 1;
+        map[key].base += Number(s.basePrice || 0);
+        map[key].total += Number(s.totalCharged || 0);
+
+        totalCount += 1;
+        totalBase += Number(s.basePrice || 0);
+        totalWithFees += Number(s.totalCharged || 0);
+      });
+
+      const sorted = Object.entries(map).sort((a, b) => b[1].count - a[1].count || b[1].base - a[1].base);
+
+      const rowsHtml = sorted.map(([serviceName, stats]) => `
+        <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
+          <div>
+            <span class="font-medium text-white">${serviceName}</span>
+            <span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">${stats.count}x</span>
+          </div>
+          <div class="text-right">
+            <strong class="text-white">${formatBRL(stats.base)}</strong>
+            ${stats.total > stats.base ? `<span class="block text-[10px] text-neutral-400">c/ taxas: ${formatBRL(stats.total)}</span>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      return `
+        ${rowsHtml}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Total Todas as Massagens</span>
+            <span class="block text-[10px] text-neutral-300">${totalCount} massagens realizadas</span>
+          </div>
+          <div class="text-right">
+            <strong class="text-base text-white">${formatBRL(totalBase)}</strong>
+            ${totalWithFees > totalBase ? `<span class="block text-[10px] text-neutral-400">c/ taxas: ${formatBRL(totalWithFees)}</span>` : ""}
+          </div>
+        </div>
+      `;
     }
 
     async function initSystem() {
@@ -902,9 +1072,47 @@
       if (isOwner) document.getElementById("owner-unit-switcher").value = "ALL";
 
       document.getElementById("header-user-info").innerText = currentUser.name;
+      document.getElementById("pinned-notice-banner").classList.toggle("hidden", isOwner);
 
-      document.getElementById("nav-finance").classList.toggle("hidden", !isAdmin);
-      document.getElementById("nav-finance").classList.toggle("flex", isAdmin);
+      // Configuração da barra de navegação por perfil
+      const navExec = document.getElementById("nav-executive");
+      const navSessions = document.getElementById("nav-sessions");
+      const navSchedule = document.getElementById("nav-schedule");
+      const navFinance = document.getElementById("nav-finance");
+      const navGrid = document.getElementById("bottom-nav-grid");
+
+      if (isOwner) {
+        // Dono: Painel Rede | Atendimentos | Fechamento | Tabela & Avisos (sem Agenda)
+        navExec.classList.remove("hidden");
+        navExec.classList.add("flex");
+        navSchedule.classList.add("hidden");
+        navSchedule.classList.remove("flex");
+        navFinance.classList.remove("hidden");
+        navFinance.classList.add("flex");
+        navGrid.classList.remove("grid-cols-3");
+        navGrid.classList.add("grid-cols-4");
+      } else if (currentUser.role === "manager") {
+        // Gerência: Atendimentos | Agenda | Fechamento | Tabela & Avisos
+        navExec.classList.add("hidden");
+        navExec.classList.remove("flex");
+        navSchedule.classList.remove("hidden");
+        navSchedule.classList.add("flex");
+        navFinance.classList.remove("hidden");
+        navFinance.classList.add("flex");
+        navGrid.classList.remove("grid-cols-3");
+        navGrid.classList.add("grid-cols-4");
+      } else {
+        // Terapeuta: Atendimentos | Agenda | Tabela & Avisos
+        navExec.classList.add("hidden");
+        navExec.classList.remove("flex");
+        navSchedule.classList.remove("hidden");
+        navSchedule.classList.add("flex");
+        navFinance.classList.add("hidden");
+        navFinance.classList.remove("flex");
+        navGrid.classList.remove("grid-cols-4");
+        navGrid.classList.add("grid-cols-3");
+      }
+
       document.getElementById("manager-settings-box").classList.toggle("hidden", !isAdmin);
       document.getElementById("owner-master-pin-box").classList.toggle("hidden", !isOwner);
       document.getElementById("btn-pin-notice").classList.toggle("hidden", !isAdmin);
@@ -912,15 +1120,16 @@
         ? "Enviar Comunicado / Resposta para Equipe"
         : "Enviar Dúvida / Recado para Gerência";
 
-      if (!isAdmin) {
-        document.getElementById("bottom-nav").firstElementChild.classList.replace("grid-cols-4", "grid-cols-3");
-      } else {
-        document.getElementById("bottom-nav").firstElementChild.classList.replace("grid-cols-3", "grid-cols-4");
-      }
-
       syncSettingsPinInputs();
       populateStaffDropdowns();
       renderAll();
+
+      // Tela inicial por perfil
+      if (isOwner) {
+        switchTab("executive");
+      } else {
+        switchTab("sessions");
+      }
     };
 
     window.switchOwnerUnitView = () => {
@@ -982,7 +1191,7 @@
     };
 
     window.switchTab = (tabName) => {
-      ["sessions", "schedule", "finance", "messages"].forEach(t => {
+      ["executive", "sessions", "schedule", "finance", "messages"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add("hidden");
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
@@ -1394,6 +1603,10 @@
         (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr
       );
 
+      if (currentUser.role === "owner") {
+        renderExecutiveDashboard(week, unitSessions);
+      }
+
       renderAuditAlerts(unitSessions);
       renderSessionsAndKPIs(unitSessions);
       renderBookings();
@@ -1401,9 +1614,100 @@
       renderMessages();
     }
 
+    function renderExecutiveDashboard(week, weekSessions) {
+      const isAllUnits = activeUnitFilter === "ALL";
+      document.getElementById("exec-subtitle").innerText = isAllUnits
+        ? "Consolidado das 10 unidades da rede"
+        : `Visão executiva • Unidade ${activeUnitFilter}`;
+
+      const prevSessions = sessionsList.filter(s =>
+        (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.prevStartStr && s.date <= week.prevEndStr
+      );
+
+      const gross = weekSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+      const prevGross = prevSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+      const houseNet = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
+      const count = weekSessions.length;
+      const avgTicket = count > 0 ? (gross / count) : 0;
+
+      let growthBadge = `<span class="text-[10px] text-neutral-400">Sem base anterior</span>`;
+      if (prevGross > 0) {
+        const diffPct = Math.round(((gross - prevGross) / prevGross) * 100);
+        const sign = diffPct >= 0 ? "+" : "";
+        const color = diffPct >= 0 ? "text-emerald-400" : "text-red-400";
+        growthBadge = `<span class="text-[10px] ${color} font-semibold">${sign}${diffPct}% vs sem. passada</span>`;
+      }
+
+      document.getElementById("exec-kpis-box").innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="glass-card-elevated rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Faturamento Bruto</p>
+            <p class="text-base font-bold text-white mt-0.5">${formatBRL(gross)}</p>
+            <div class="mt-0.5">${growthBadge}</div>
+          </div>
+          <div class="glass-card-elevated rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Receita da Casa</p>
+            <p class="text-base font-bold text-white mt-0.5">${formatBRL(houseNet)}</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Antes de despesas</p>
+          </div>
+          <div class="glass-card-elevated rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Nº de Massagens</p>
+            <p class="text-base font-bold text-white mt-0.5">${count}</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Sem. ant.: ${prevSessions.length}</p>
+          </div>
+          <div class="glass-card-elevated rounded-xl p-3">
+            <p class="text-[10px] uppercase text-neutral-400">Ticket Médio</p>
+            <p class="text-base font-bold text-white mt-0.5">${formatBRL(avgTicket)}</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Por atendimento</p>
+          </div>
+        </div>
+      `;
+
+      // Ranking das 10 unidades com barras proporcionais
+      const unitsCard = document.getElementById("exec-units-card");
+      if (isAllUnits) {
+        unitsCard.classList.remove("hidden");
+        const unitStats = ALL_UNITS.map(uName => {
+          const uSess = weekSessions.filter(s => s.unit === uName);
+          const uGross = uSess.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+          const uHouse = uSess.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
+          return { name: uName, count: uSess.length, gross: uGross, house: uHouse };
+        }).sort((a, b) => b.gross - a.gross);
+
+        const maxGross = Math.max(1, ...unitStats.map(u => u.gross));
+
+        document.getElementById("exec-units-bars").innerHTML = unitStats.map((u, idx) => {
+          const pct = u.gross > 0 ? Math.max(4, Math.round((u.gross / maxGross) * 100)) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <div>
+                  <span class="text-neutral-500 mr-1.5">#${idx + 1}</span>
+                  <span class="font-bold text-white">${u.name}</span>
+                  <span class="text-[11px] text-neutral-400 ml-1.5">(${u.count} massagens)</span>
+                </div>
+                <div class="text-right">
+                  <strong class="text-white">${formatBRL(u.gross)}</strong>
+                  <span class="text-[10px] text-neutral-400 ml-1.5">Casa: ${formatBRL(u.house)}</span>
+                </div>
+              </div>
+              <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden">
+                <div class="bg-white h-1.5 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        unitsCard.classList.add("hidden");
+      }
+
+      document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions);
+      document.getElementById("exec-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
+    }
+
     function renderAuditAlerts(weekSessions) {
       const box = document.getElementById("audit-alerts-box");
-      if (!isAdminRole(currentUser.role) || activeUnitFilter === "ALL") {
+      if (currentUser.role !== "manager" || activeUnitFilter === "ALL") {
         box.classList.add("hidden");
         return;
       }
@@ -1620,30 +1924,9 @@
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
-      // Breakdown por unidade quando Diretoria seleciona "Todas as Unidades"
-      const breakdownCard = document.getElementById("units-breakdown-card");
-      if (isAllUnits) {
-        breakdownCard.classList.remove("hidden");
-        document.getElementById("units-breakdown-list").innerHTML = ALL_UNITS.map(uName => {
-          const uSess = weekSessions.filter(s => s.unit === uName);
-          const uGross = uSess.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
-          const uHouse = uSess.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
-          return `
-            <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
-              <div>
-                <span class="font-bold text-white">${uName}</span>
-                <span class="text-neutral-400 ml-2">${uSess.length} atendimentos</span>
-              </div>
-              <div class="text-right">
-                <span class="text-neutral-400 mr-2">Bruto: <strong class="text-white">${formatBRL(uGross)}</strong></span>
-                <span class="text-neutral-400">Casa: <strong class="text-white">${formatBRL(uHouse)}</strong></span>
-              </div>
-            </div>
-          `;
-        }).join("");
-      } else {
-        breakdownCard.classList.add("hidden");
-      }
+      // Renderiza Caixa Final por Pagamento e Resumo por Tipo de Massagem
+      document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions);
+      document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
 
       const unitStaff = isAllUnits
         ? staffList
