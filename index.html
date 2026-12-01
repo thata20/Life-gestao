@@ -179,7 +179,7 @@
         <span class="text-white text-sm mt-0.5">◈</span>
         <div>
           <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Comunicado Oficial</p>
-          <p id="pinned-notice-text" class="text-xs text-white mt-0.5">Meta semanal: 8 clientes (Sex a Qui). Valores base em Dinheiro; pagamentos no Crédito, Débito ou Pix possuem acréscimo de +R$ 30 da clínica.</p>
+          <p id="pinned-notice-text" class="text-xs text-white mt-0.5">Meta semanal: 8 clientes (Sex a Qui). Pagamentos em dinheiro (A - À vista) possuem R$ 30 de desconto em relação à tabela Cartão/Pix. Comissões calculadas sobre o valor à vista.</p>
         </div>
       </div>
     </div>
@@ -212,7 +212,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
-          <span class="text-[10px] text-neutral-400">Base + Taxas (+R$ 30)</span>
+          <span class="text-[10px] text-neutral-400">Crédito • Débito • Pix • À Vista</span>
         </div>
         <div id="exec-payment-breakdown" class="space-y-2"></div>
       </div>
@@ -231,7 +231,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold tracking-wide">Atendimentos do Ciclo</h2>
-          <p class="text-xs text-neutral-400" id="sessions-subtitle">Acompanhamento de atendimentos e metas</p>
+          <p class="text-xs text-neutral-400" id="sessions-subtitle">Acompanhamento de atendimentos, caixinhas e metas</p>
         </div>
         <button id="btn-new-session" onclick="openSessionModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">
           + Novo Atendimento
@@ -270,7 +270,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold tracking-wide">Fechamento Semanal & Caixa Final</h2>
-          <p class="text-xs text-neutral-400">Cartões/Pix, Massagens, Repasses e Saldo Líquido</p>
+          <p class="text-xs text-neutral-400">Cartões/Pix, Massagens, Reembolsos, Vales e Saldo</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-toggle-week-lock" onclick="toggleWeekLock()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">
@@ -287,7 +287,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Caixa Final por Forma de Pagamento</h3>
-          <span class="text-[10px] text-neutral-400">Crédito • Débito • Pix • Dinheiro</span>
+          <span class="text-[10px] text-neutral-400">C Crédito • D Débito • P Pix • A À Vista</span>
         </div>
         <div id="finance-payment-breakdown" class="space-y-2"></div>
       </div>
@@ -295,23 +295,23 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total por Tipo de Massagem</h3>
-          <span class="text-[10px] text-neutral-400">Qtd & Valor Base</span>
+          <span class="text-[10px] text-neutral-400">Qtd & Valor Tabela À Vista</span>
         </div>
         <div id="finance-service-breakdown" class="space-y-2"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração por Terapeuta (Meta: 8 Atendimentos)</h3>
-          <span class="text-[10px] text-neutral-500">0 atendimentos = Folga (não paga R$ 110)</span>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe</h3>
+          <span class="text-[10px] text-neutral-500">Soma caixinhas e reembolsos • Desconta vales</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas & Vales da Semana</h3>
-          <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa</button>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas, Reembolsos & Vales da Semana</h3>
+          <button onclick="openExpenseModal()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs">+ Lançar Despesa / Vale</button>
         </div>
         <div id="expenses-list" class="space-y-2"></div>
       </div>
@@ -321,61 +321,61 @@
     <section id="tab-messages" class="hidden space-y-4">
       <div>
         <h2 class="text-base font-bold tracking-wide">Tabela Oficial & Canal Interno</h2>
-        <p class="text-xs text-neutral-400">Valores em dinheiro, dúvidas operacionais e recados</p>
+        <p class="text-xs text-neutral-400">Valores À Vista e Cartão/Pix, dúvidas operacionais e recados</p>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Tabela Life Massoterapia (Valores em Dinheiro)</h3>
-          <span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">Cartão/Pix +R$ 30</span>
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Tabela Life Massoterapia</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">À Vista (-R$ 30) • Cartão/Pix</span>
         </div>
         
         <div class="space-y-2 text-xs">
-          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Massagens Individuais</p>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Massagens Individuais (À Vista / Cartão-Pix)</p>
           <div class="grid grid-cols-1 gap-1.5 text-neutral-300">
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Relaxante</span>
-              <strong class="text-white">R$ 220,00</strong>
+              <strong class="text-white">R$ 220 <span class="text-neutral-400 font-normal">/ R$ 250</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Tântrica + Relaxante</span>
-              <strong class="text-white">R$ 260,00</strong>
+              <strong class="text-white">R$ 260 <span class="text-neutral-400 font-normal">/ R$ 290</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Mix Tailandesa</span>
-              <strong class="text-white">R$ 320,00</strong>
+              <strong class="text-white">R$ 320 <span class="text-neutral-400 font-normal">/ R$ 350</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Mix Nuru</span>
-              <strong class="text-white">R$ 380,00</strong>
+              <strong class="text-white">R$ 380 <span class="text-neutral-400 font-normal">/ R$ 410</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Mútua Nuru</span>
-              <strong class="text-white">R$ 480,00</strong>
+              <strong class="text-white">R$ 480 <span class="text-neutral-400 font-normal">/ R$ 510</span></strong>
             </div>
           </div>
 
-          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold pt-2">Massagem Voyeur / 4 Mãos</p>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold pt-2">Massagem Voyeur / 4 Mãos (À Vista / Cartão-Pix)</p>
           <div class="grid grid-cols-1 gap-1.5 text-neutral-300">
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Relaxante (Voyeur / 4 Mãos)</span>
-              <strong class="text-white">R$ 330,00</strong>
+              <strong class="text-white">R$ 330 <span class="text-neutral-400 font-normal">/ R$ 360</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Tântrica + Relaxante (Voyeur / 4 Mãos)</span>
-              <strong class="text-white">R$ 390,00</strong>
+              <strong class="text-white">R$ 390 <span class="text-neutral-400 font-normal">/ R$ 420</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Mix Tailandesa (Voyeur / 4 Mãos)</span>
-              <strong class="text-white">R$ 480,00</strong>
+              <strong class="text-white">R$ 480 <span class="text-neutral-400 font-normal">/ R$ 510</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Mix Nuru (Voyeur / 4 Mãos)</span>
-              <strong class="text-white">R$ 570,00</strong>
+              <strong class="text-white">R$ 570 <span class="text-neutral-400 font-normal">/ R$ 600</span></strong>
             </div>
             <div class="flex justify-between bg-black px-3 py-2 rounded-lg border border-neutral-800">
               <span>Mútua Nuru (Voyeur / 4 Mãos)</span>
-              <strong class="text-white">R$ 720,00</strong>
+              <strong class="text-white">R$ 720 <span class="text-neutral-400 font-normal">/ R$ 750</span></strong>
             </div>
           </div>
         </div>
@@ -497,21 +497,21 @@
         </div>
 
         <div>
-          <label class="block text-neutral-400 mb-1">Tipo de Massagem (Valor em Dinheiro)</label>
+          <label class="block text-neutral-400 mb-1">Tipo de Massagem (À Vista / Cartão-Pix)</label>
           <select id="sess-service" onchange="handleServiceChange()" class="w-full rounded-xl px-3 py-2.5">
             <optgroup label="MASSAGENS INDIVIDUAIS">
-              <option value="Relaxante" data-price="220" data-mode="individual">Relaxante — R$ 220</option>
-              <option value="Tântrica + Relaxante" data-price="260" data-mode="individual">Tântrica + Relaxante — R$ 260</option>
-              <option value="Mix Tailandesa" data-price="320" data-mode="individual">Mix Tailandesa — R$ 320</option>
-              <option value="Mix Nuru" data-price="380" data-mode="individual">Mix Nuru — R$ 380</option>
-              <option value="Mútua Nuru" data-price="480" data-mode="individual">Mútua Nuru — R$ 480</option>
+              <option value="Relaxante" data-price="220" data-mode="individual">Relaxante — R$ 220 À Vista / R$ 250 Cartão</option>
+              <option value="Tântrica + Relaxante" data-price="260" data-mode="individual">Tântrica + Relaxante — R$ 260 À Vista / R$ 290 Cartão</option>
+              <option value="Mix Tailandesa" data-price="320" data-mode="individual">Mix Tailandesa — R$ 320 À Vista / R$ 350 Cartão</option>
+              <option value="Mix Nuru" data-price="380" data-mode="individual">Mix Nuru — R$ 380 À Vista / R$ 410 Cartão</option>
+              <option value="Mútua Nuru" data-price="480" data-mode="individual">Mútua Nuru — R$ 480 À Vista / R$ 510 Cartão</option>
             </optgroup>
             <optgroup label="VOYEUR / 4 MÃOS">
-              <option value="Relaxante (Voyeur / 4 Mãos)" data-price="330" data-mode="4maos">Relaxante 4 Mãos/Voyeur — R$ 330</option>
-              <option value="Tântrica + Relaxante (Voyeur / 4 Mãos)" data-price="390" data-mode="4maos">Tântrica + Relaxante 4 Mãos/Voyeur — R$ 390</option>
-              <option value="Mix Tailandesa (Voyeur / 4 Mãos)" data-price="480" data-mode="4maos">Mix Tailandesa 4 Mãos/Voyeur — R$ 480</option>
-              <option value="Mix Nuru (Voyeur / 4 Mãos)" data-price="570" data-mode="4maos">Mix Nuru 4 Mãos/Voyeur — R$ 570</option>
-              <option value="Mútua Nuru (Voyeur / 4 Mãos)" data-price="720" data-mode="4maos">Mútua Nuru 4 Mãos/Voyeur — R$ 720</option>
+              <option value="Relaxante (Voyeur / 4 Mãos)" data-price="330" data-mode="4maos">Relaxante 4 Mãos/Voyeur — R$ 330 À Vista / R$ 360 Cartão</option>
+              <option value="Tântrica + Relaxante (Voyeur / 4 Mãos)" data-price="390" data-mode="4maos">Tântrica + Relaxante 4 Mãos/Voyeur — R$ 390 À Vista / R$ 420 Cartão</option>
+              <option value="Mix Tailandesa (Voyeur / 4 Mãos)" data-price="480" data-mode="4maos">Mix Tailandesa 4 Mãos/Voyeur — R$ 480 À Vista / R$ 510 Cartão</option>
+              <option value="Mix Nuru (Voyeur / 4 Mãos)" data-price="570" data-mode="4maos">Mix Nuru 4 Mãos/Voyeur — R$ 570 À Vista / R$ 600 Cartão</option>
+              <option value="Mútua Nuru (Voyeur / 4 Mãos)" data-price="720" data-mode="4maos">Mútua Nuru 4 Mãos/Voyeur — R$ 720 À Vista / R$ 750 Cartão</option>
             </optgroup>
             <optgroup label="OUTROS">
               <option value="Outro Valor / Promoção" data-price="" data-mode="individual">Outro Valor / Promoção (Digitar)</option>
@@ -524,19 +524,23 @@
           <select id="sess-partner" class="w-full rounded-xl px-3 py-2.5"></select>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-neutral-400 mb-1">Valor Base Dinheiro (R$)</label>
-            <input type="number" id="sess-base-price" value="220" placeholder="Digite o valor..." oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <label class="block text-neutral-400 mb-1">Base À Vista (R$)</label>
+            <input type="number" id="sess-base-price" value="220" placeholder="220" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Pagamento</label>
-            <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
-              <option value="D">D — Dinheiro</option>
-              <option value="P">P — Pix (+R$ 30)</option>
-              <option value="C">C — Crédito (+R$ 30)</option>
-              <option value="A">A — Débito (+R$ 30)</option>
+            <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-2 py-2.5">
+              <option value="A">A — Dinheiro (À vista)</option>
+              <option value="C">C — Crédito</option>
+              <option value="D">D — Débito</option>
+              <option value="P">P — Pix</option>
             </select>
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Caixinha (R$)</label>
+            <input type="number" id="sess-tip" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2.5" />
           </div>
         </div>
 
@@ -547,15 +551,15 @@
 
         <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-1 text-[11px]">
           <div class="flex justify-between">
-            <span class="text-neutral-400">Valor do serviço (Dinheiro):</span>
+            <span class="text-neutral-400">Valor Tabela Massagem:</span>
             <span class="font-bold text-white" id="preview-base">R$ 220,00</span>
           </div>
-          <div class="flex justify-between" id="preview-fee-row">
-            <span class="text-neutral-400">Acréscimo Cartão/Pix (Clínica):</span>
-            <span class="text-neutral-200" id="preview-fee">R$ 0,00</span>
+          <div class="flex justify-between" id="preview-tip-row">
+            <span class="text-neutral-400">Total Passado / Recebido do Cliente:</span>
+            <span class="font-bold text-white" id="preview-total-charged">R$ 220,00</span>
           </div>
           <div class="flex justify-between border-t border-neutral-800 pt-1">
-            <span class="text-neutral-300 font-medium">Comissão neste atendimento:</span>
+            <span class="text-neutral-300 font-medium">Comissão + Caixinha (100% Terapeuta):</span>
             <span class="font-bold text-white" id="preview-commission">R$ 110,00</span>
           </div>
         </div>
@@ -606,18 +610,18 @@
         </div>
 
         <div>
-          <label class="block text-neutral-400 mb-1">Serviço Previsto (Valor em Dinheiro)</label>
+          <label class="block text-neutral-400 mb-1">Serviço Previsto (À Vista / Cartão-Pix)</label>
           <select id="book-service" class="w-full rounded-xl px-3 py-2.5">
-            <option value="Relaxante">Relaxante — R$ 220</option>
-            <option value="Tântrica + Relaxante">Tântrica + Relaxante — R$ 260</option>
-            <option value="Mix Tailandesa">Mix Tailandesa — R$ 320</option>
-            <option value="Mix Nuru">Mix Nuru — R$ 380</option>
-            <option value="Mútua Nuru">Mútua Nuru — R$ 480</option>
-            <option value="Relaxante (Voyeur / 4 Mãos)">Relaxante 4 Mãos/Voyeur — R$ 330</option>
-            <option value="Tântrica + Relaxante (Voyeur / 4 Mãos)">Tântrica + Relaxante 4 Mãos/Voyeur — R$ 390</option>
-            <option value="Mix Tailandesa (Voyeur / 4 Mãos)">Mix Tailandesa 4 Mãos/Voyeur — R$ 480</option>
-            <option value="Mix Nuru (Voyeur / 4 Mãos)">Mix Nuru 4 Mãos/Voyeur — R$ 570</option>
-            <option value="Mútua Nuru (Voyeur / 4 Mãos)">Mútua Nuru 4 Mãos/Voyeur — R$ 720</option>
+            <option value="Relaxante">Relaxante — R$ 220 À Vista / R$ 250 Cartão</option>
+            <option value="Tântrica + Relaxante">Tântrica + Relaxante — R$ 260 À Vista / R$ 290 Cartão</option>
+            <option value="Mix Tailandesa">Mix Tailandesa — R$ 320 À Vista / R$ 350 Cartão</option>
+            <option value="Mix Nuru">Mix Nuru — R$ 380 À Vista / R$ 410 Cartão</option>
+            <option value="Mútua Nuru">Mútua Nuru — R$ 480 À Vista / R$ 510 Cartão</option>
+            <option value="Relaxante (Voyeur / 4 Mãos)">Relaxante 4 Mãos/Voyeur — R$ 330 À Vista / R$ 360 Cartão</option>
+            <option value="Tântrica + Relaxante (Voyeur / 4 Mãos)">Tântrica + Relaxante 4 Mãos/Voyeur — R$ 390 À Vista / R$ 420 Cartão</option>
+            <option value="Mix Tailandesa (Voyeur / 4 Mãos)">Mix Tailandesa 4 Mãos/Voyeur — R$ 480 À Vista / R$ 510 Cartão</option>
+            <option value="Mix Nuru (Voyeur / 4 Mãos)">Mix Nuru 4 Mãos/Voyeur — R$ 570 À Vista / R$ 600 Cartão</option>
+            <option value="Mútua Nuru (Voyeur / 4 Mãos)">Mútua Nuru 4 Mãos/Voyeur — R$ 720 À Vista / R$ 750 Cartão</option>
           </select>
         </div>
 
@@ -633,33 +637,69 @@
     </div>
   </div>
 
-  <!-- MODAL NOVA DESPESA -->
+  <!-- MODAL NOVA DESPESA / REEMBOLSO / VALE -->
   <div id="expense-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
-        <h3 class="text-sm font-bold uppercase tracking-wider">Lançar Despesa / Vale</h3>
+        <h3 class="text-sm font-bold uppercase tracking-wider">Lançar Despesa, Reembolso ou Vale</h3>
         <button onclick="closeModal('expense-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
       </div>
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-neutral-400 mb-1">Descrição</label>
-          <input type="text" id="exp-desc" placeholder="Ex: Toalhas, Água, Vale Karol..." class="w-full rounded-xl px-3 py-2.5" />
+          <label class="block text-neutral-400 mb-1">Origem / Tipo do Lançamento</label>
+          <select id="exp-type" onchange="toggleExpensePersonBox()" class="w-full rounded-xl px-3 py-2.5">
+            <option value="casa">Despesa do Caixa da Clínica (Saiu da gaveta)</option>
+            <option value="reembolso">Compra p/ Clínica Paga do Bolso (Reembolsar no Fechamento)</option>
+            <option value="vale">Vale / Adiantamento de Terapeuta (Descontar no Fechamento)</option>
+          </select>
         </div>
+
+        <div id="exp-person-box" class="hidden">
+          <label class="block text-neutral-400 mb-1" id="exp-person-label">Quem Pagou / Recebeu?</label>
+          <select id="exp-therapist" class="w-full rounded-xl px-3 py-2.5"></select>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Descrição / Itens Comprados</label>
+          <input type="text" id="exp-desc" placeholder="Ex: Papel toalha, água, sabonete..." class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Valor (R$)</label>
-            <input type="number" id="exp-amount" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="exp-amount" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Data</label>
             <input type="date" id="exp-date" class="w-full rounded-xl px-3 py-2.5" />
           </div>
         </div>
-        <button onclick="saveExpense()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
-          Salvar Despesa
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Foto da Notinha / Comprovante (Opcional)</label>
+          <input type="file" id="exp-receipt-input" accept="image/*" capture="environment" onchange="handleReceiptUpload(event)" class="w-full rounded-xl px-3 py-2 text-[11px]" />
+          <div id="exp-receipt-preview-box" class="hidden mt-2 relative">
+            <img id="exp-receipt-preview" src="" alt="Notinha" class="max-h-36 rounded-xl border border-neutral-700 object-contain mx-auto" />
+            <button type="button" onclick="clearReceiptPhoto()" class="mt-1 text-[10px] text-red-400 underline block mx-auto">Remover foto</button>
+          </div>
+        </div>
+
+        <button id="btn-save-expense" onclick="saveExpense()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
+          Confirmar Lançamento
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZAR FOTO DA NOTINHA -->
+  <div id="receipt-viewer-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeModal('receipt-viewer-modal')">
+    <div class="glass-card-elevated max-w-md w-full rounded-2xl p-4 space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+        <h3 id="receipt-viewer-title" class="text-xs font-bold uppercase tracking-wider">Comprovante / Notinha</h3>
+        <button onclick="closeModal('receipt-viewer-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+      <img id="receipt-viewer-img" src="" alt="Notinha" class="w-full max-h-[70vh] object-contain rounded-xl bg-black" />
     </div>
   </div>
 
@@ -696,11 +736,12 @@
     let messagesList = [];
     let lockedWeeksMap = {};
     let weekExemptionsMap = {};
+    let pendingReceiptBase64 = "";
     let appSettings = {
       pin: "1234",
       ownerPin: "9999",
       unitPins: {},
-      pinnedNotice: "Meta semanal: 8 clientes (Sex a Qui). Valores base em Dinheiro; pagamentos no Crédito, Débito ou Pix possuem acréscimo de +R$ 30 da clínica."
+      pinnedNotice: "Meta semanal: 8 clientes (Sex a Qui). Pagamentos em dinheiro (A - À vista) possuem R$ 30 de desconto em relação à tabela Cartão/Pix. Comissões calculadas sobre o valor à vista."
     };
 
     const DEFAULT_STAFF = [
@@ -791,35 +832,56 @@
       return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    // Mapeamento oficial corrigido:
+    // C = Crédito | D = Débito | P = Pix | A = Dinheiro (À vista)
+    function getPaymentLabel(code) {
+      if (code === "C") return "C — Crédito";
+      if (code === "D") return "D — Débito";
+      if (code === "P") return "P — Pix";
+      if (code === "A") return "A — Dinheiro (À vista)";
+      return code || "A";
+    }
+
+    function isCashPayment(code) {
+      return code === "A";
+    }
+
     function buildPaymentBreakdownHTML(sessions) {
       const methods = [
-        { code: "D", label: "Dinheiro (Espécie)" },
-        { code: "P", label: "Pix" },
-        { code: "C", label: "Cartão de Crédito" },
-        { code: "A", label: "Cartão de Débito" }
+        { code: "C", label: "C — Cartão de Crédito" },
+        { code: "D", label: "D — Cartão de Débito" },
+        { code: "P", label: "P — Pix" },
+        { code: "A", label: "A — Dinheiro (À vista)" }
       ];
 
       let grandBase = 0;
-      let grandFees = 0;
+      let grandDiff = 0;
+      let grandTips = 0;
       let grandTotal = 0;
 
       const rowsHtml = methods.map(m => {
         const filtered = sessions.filter(s => s.payment === m.code);
         const count = filtered.length;
         const baseSum = filtered.reduce((acc, s) => acc + Number(s.basePrice || 0), 0);
-        const feeSum = filtered.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
+        const diffSum = filtered.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
+        const tipSum = filtered.reduce((acc, s) => acc + Number(s.tip || 0), 0);
         const totalSum = filtered.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
 
         grandBase += baseSum;
-        grandFees += feeSum;
+        grandDiff += diffSum;
+        grandTips += tipSum;
         grandTotal += totalSum;
+
+        const details = [];
+        if (diffSum > 0) details.push(`À Vista: ${formatBRL(baseSum)} + Dif. Cartão/Pix: ${formatBRL(diffSum)}`);
+        if (tipSum > 0) details.push(`Caixinhas: ${formatBRL(tipSum)}`);
 
         return `
           <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs">
             <div>
               <span class="font-bold text-white">${m.label}</span>
               <span class="text-neutral-400 ml-1.5">(${count}x)</span>
-              ${feeSum > 0 ? `<span class="block text-[10px] text-neutral-400 mt-0.5">Base: ${formatBRL(baseSum)} + Taxa Casa: ${formatBRL(feeSum)}</span>` : ""}
+              ${details.length ? `<span class="block text-[10px] text-neutral-400 mt-0.5">${details.join(" • ")}</span>` : ""}
             </div>
             <div class="text-right">
               <strong class="text-sm text-white">${formatBRL(totalSum)}</strong>
@@ -833,7 +895,9 @@
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Total Geral Recebido</span>
-            <span class="block text-[10px] text-neutral-400">Base: ${formatBRL(grandBase)} • Taxas (+R$ 30): ${formatBRL(grandFees)}</span>
+            <span class="block text-[10px] text-neutral-400">
+              Massagens: ${formatBRL(grandBase + grandDiff)} ${grandTips > 0 ? `• Caixinhas: ${formatBRL(grandTips)}` : ""}
+            </span>
           </div>
           <strong class="text-base text-white">${formatBRL(grandTotal)}</strong>
         </div>
@@ -848,18 +912,19 @@
       const map = {};
       let totalCount = 0;
       let totalBase = 0;
-      let totalWithFees = 0;
+      let totalServiceCharged = 0;
 
       sessions.forEach(s => {
         const key = s.service || "Outros";
-        if (!map[key]) map[key] = { count: 0, base: 0, total: 0 };
+        const serviceCharged = Number(s.basePrice || 0) + Number(s.cardFee || 0);
+        if (!map[key]) map[key] = { count: 0, base: 0, charged: 0 };
         map[key].count += 1;
         map[key].base += Number(s.basePrice || 0);
-        map[key].total += Number(s.totalCharged || 0);
+        map[key].charged += serviceCharged;
 
         totalCount += 1;
         totalBase += Number(s.basePrice || 0);
-        totalWithFees += Number(s.totalCharged || 0);
+        totalServiceCharged += serviceCharged;
       });
 
       const sorted = Object.entries(map).sort((a, b) => b[1].count - a[1].count || b[1].base - a[1].base);
@@ -872,7 +937,7 @@
           </div>
           <div class="text-right">
             <strong class="text-white">${formatBRL(stats.base)}</strong>
-            ${stats.total > stats.base ? `<span class="block text-[10px] text-neutral-400">c/ taxas: ${formatBRL(stats.total)}</span>` : ""}
+            ${stats.charged > stats.base ? `<span class="block text-[10px] text-neutral-400">Tabela Cartão/Pix: ${formatBRL(stats.charged)}</span>` : ""}
           </div>
         </div>
       `).join("");
@@ -886,7 +951,7 @@
           </div>
           <div class="text-right">
             <strong class="text-base text-white">${formatBRL(totalBase)}</strong>
-            ${totalWithFees > totalBase ? `<span class="block text-[10px] text-neutral-400">c/ taxas: ${formatBRL(totalWithFees)}</span>` : ""}
+            ${totalServiceCharged > totalBase ? `<span class="block text-[10px] text-neutral-400">Tabela Cartão/Pix: ${formatBRL(totalServiceCharged)}</span>` : ""}
           </div>
         </div>
       `;
@@ -977,6 +1042,7 @@
       document.getElementById("sess-therapist").innerHTML = optionsHtml;
       document.getElementById("sess-partner").innerHTML = `<option value="">Apenas 1 terapeuta (Voyeur)</option>` + optionsHtml;
       document.getElementById("book-therapist").innerHTML = optionsHtml;
+      document.getElementById("exp-therapist").innerHTML = optionsHtml;
 
       const mgmtHtml = listToUse.map(s => {
         const currentPin = s.pin || "0000";
@@ -1244,7 +1310,8 @@
       document.getElementById("sess-room").value = prefill?.room || "Sala 1";
       document.getElementById("sess-service").selectedIndex = 0;
       document.getElementById("sess-partner").value = "";
-      document.getElementById("sess-payment").value = "D";
+      document.getElementById("sess-payment").value = "A";
+      document.getElementById("sess-tip").value = "0";
       document.getElementById("sess-client").value = prefill?.client || "";
 
       handleServiceChange();
@@ -1281,6 +1348,7 @@
       document.getElementById("sess-partner").value = s.partner || "";
       document.getElementById("sess-base-price").value = s.basePrice;
       document.getElementById("sess-payment").value = s.payment;
+      document.getElementById("sess-tip").value = s.tip || 0;
       document.getElementById("sess-client").value = s.client || "";
 
       updateSessionPreview();
@@ -1295,8 +1363,79 @@
     };
 
     window.openExpenseModal = () => {
+      document.getElementById("exp-type").value = "casa";
+      document.getElementById("exp-person-box").classList.add("hidden");
+      document.getElementById("exp-desc").value = "";
+      document.getElementById("exp-amount").value = "";
       document.getElementById("exp-date").value = getTodayStr();
+      clearReceiptPhoto();
       document.getElementById("expense-modal").classList.remove("hidden");
+    };
+
+    window.toggleExpensePersonBox = () => {
+      const type = document.getElementById("exp-type").value;
+      const box = document.getElementById("exp-person-box");
+      const label = document.getElementById("exp-person-label");
+      if (type === "casa") {
+        box.classList.add("hidden");
+      } else if (type === "reembolso") {
+        box.classList.remove("hidden");
+        label.innerText = "Quem Pagou do Próprio Bolso (Para Reembolsar)?";
+      } else {
+        box.classList.remove("hidden");
+        label.innerText = "Qual Terapeuta Pegou o Vale (Para Descontar)?";
+      }
+    };
+
+    window.handleReceiptUpload = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_DIM = 850;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > MAX_DIM) {
+            height *= MAX_DIM / width;
+            width = MAX_DIM;
+          } else if (height > MAX_DIM) {
+            width *= MAX_DIM / height;
+            height = MAX_DIM;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          pendingReceiptBase64 = canvas.toDataURL("image/jpeg", 0.65);
+
+          document.getElementById("exp-receipt-preview").src = pendingReceiptBase64;
+          document.getElementById("exp-receipt-preview-box").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearReceiptPhoto = () => {
+      pendingReceiptBase64 = "";
+      const input = document.getElementById("exp-receipt-input");
+      if (input) input.value = "";
+      document.getElementById("exp-receipt-preview").src = "";
+      document.getElementById("exp-receipt-preview-box").classList.add("hidden");
+    };
+
+    window.openReceiptViewer = (expenseId) => {
+      const exp = expensesList.find(item => item.id === expenseId);
+      if (!exp || !exp.receiptUrl) return;
+      document.getElementById("receipt-viewer-title").innerText = `${exp.desc} • ${formatBRL(exp.amount)}`;
+      document.getElementById("receipt-viewer-img").src = exp.receiptUrl;
+      document.getElementById("receipt-viewer-modal").classList.remove("hidden");
     };
 
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
@@ -1322,21 +1461,29 @@
     window.updateSessionPreview = () => {
       const base = Number(document.getElementById("sess-base-price").value || 0);
       const pay = document.getElementById("sess-payment").value;
+      const tip = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
       const sel = document.getElementById("sess-service");
       const mode = sel.options[sel.selectedIndex].dataset.mode;
       const partner = document.getElementById("sess-partner").value;
 
-      const cardPixFee = (pay === "C" || pay === "A" || pay === "P") ? 30 : 0;
-      let myComm = 0;
+      // A = Dinheiro (À vista) | C, D, P = Tabela Cartão/Pix (+30)
+      const cardDiff = (pay === "C" || pay === "D" || pay === "P") ? 30 : 0;
+      const serviceTableValue = base + cardDiff;
+      const totalCharged = serviceTableValue + tip;
 
+      let myComm = 0;
       if (mode === "4maos" && partner) {
-        myComm = base / 3;
+        myComm = (base / 3) + (tip / 2);
       } else {
-        myComm = base * 0.5;
+        myComm = (base * 0.5) + tip;
       }
 
-      document.getElementById("preview-base").innerText = formatBRL(base);
-      document.getElementById("preview-fee").innerText = cardPixFee > 0 ? `+ ${formatBRL(cardPixFee)} (Casa)` : "R$ 0,00";
+      document.getElementById("preview-base").innerText = isCashPayment(pay)
+        ? `${formatBRL(serviceTableValue)} (c/ desconto à vista)`
+        : `${formatBRL(serviceTableValue)} (Tabela Cartão/Pix)`;
+      document.getElementById("preview-total-charged").innerText = tip > 0
+        ? `${formatBRL(totalCharged)} (inclui ${formatBRL(tip)} caixinha)`
+        : formatBRL(totalCharged);
       document.getElementById("preview-commission").innerText = (mode === "4maos" && partner)
         ? `${formatBRL(myComm)} cada terapeuta`
         : formatBRL(myComm);
@@ -1358,6 +1505,7 @@
       const partner = mode === "4maos" ? document.getElementById("sess-partner").value : "";
       const basePrice = Number(document.getElementById("sess-base-price").value || 0);
       const payment = document.getElementById("sess-payment").value;
+      const tip = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
       const client = document.getElementById("sess-client").value.trim();
 
       if (!date || !time || !therapist || basePrice <= 0) {
@@ -1378,21 +1526,25 @@
         return;
       }
 
-      const cardFee = (payment === "C" || payment === "A" || payment === "P") ? 30 : 0;
-      let comm1 = 0, comm2 = 0, houseShare = 0;
+      const cardFee = (payment === "C" || payment === "D" || payment === "P") ? 30 : 0;
+      let comm1 = 0, comm2 = 0, tip1 = 0, tip2 = 0, houseShare = 0;
 
       if (mode === "4maos" && partner) {
-        comm1 = basePrice / 3;
-        comm2 = basePrice / 3;
+        tip1 = tip / 2;
+        tip2 = tip / 2;
+        comm1 = (basePrice / 3) + tip1;
+        comm2 = (basePrice / 3) + tip2;
         houseShare = (basePrice / 3) + cardFee;
       } else {
-        comm1 = basePrice * 0.5;
+        tip1 = tip;
+        comm1 = (basePrice * 0.5) + tip1;
         houseShare = (basePrice * 0.5) + cardFee;
       }
 
       const payload = {
         date, time, therapist, partner, room, service,
-        basePrice, cardFee, totalCharged: basePrice + cardFee,
+        basePrice, cardFee, tip, tip1, tip2,
+        totalCharged: basePrice + cardFee + tip,
         comm1, comm2, houseShare, payment, client
       };
 
@@ -1473,22 +1625,47 @@
     };
 
     window.saveExpense = async () => {
-      const desc = document.getElementById("exp-desc").value.trim();
+      const type = document.getElementById("exp-type").value;
+      const therapist = (type === "vale" || type === "reembolso") ? document.getElementById("exp-therapist").value : "";
+      const rawDesc = document.getElementById("exp-desc").value.trim();
       const amount = Number(document.getElementById("exp-amount").value || 0);
       const date = document.getElementById("exp-date").value;
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
-      if (!desc || amount <= 0) return alert("Informe descrição e valor.");
 
-      await addDoc(collection(db, "despesas"), {
-        unit: targetUnit,
-        desc, amount, date,
-        createdAt: Date.now()
-      });
-      closeModal("expense-modal");
+      if (amount <= 0) return alert("Informe um valor válido.");
+      if (type !== "vale" && !rawDesc) return alert("Informe a descrição da despesa.");
+
+      let desc = rawDesc;
+      if (type === "vale") {
+        desc = `Vale ${therapist}${rawDesc ? ` — ${rawDesc}` : ""}`;
+      } else if (type === "reembolso") {
+        desc = `${rawDesc} (Pago por ${therapist})`;
+      }
+
+      const btn = document.getElementById("btn-save-expense");
+      btn.disabled = true;
+      btn.innerText = "Salvando...";
+
+      try {
+        await addDoc(collection(db, "despesas"), {
+          unit: targetUnit,
+          type,
+          therapist,
+          desc,
+          amount,
+          date,
+          receiptUrl: pendingReceiptBase64 || "",
+          createdAt: Date.now()
+        });
+        closeModal("expense-modal");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Confirmar Lançamento";
+      }
     };
 
     window.deleteExpense = async (id) => {
-      if (confirm("Remover despesa?")) await deleteDoc(doc(db, "despesas", id));
+      if (confirm("Remover lançamento?")) await deleteDoc(doc(db, "despesas", id));
     };
 
     window.sendMessage = async () => {
@@ -1561,22 +1738,28 @@
       alert(`PIN Master da Diretoria atualizado para ${newOwnerPin}!`);
     };
 
-    window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, penalty, netPay, weekLabel, unitName) => {
+    window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, totalTips, penalty, valesSum, reembolsoSum, netPay, weekLabel, unitName) => {
       const metaLine = count === 0
         ? `• Escala: Folga / Não atendeu na semana (Isenta)`
         : isExempt
           ? `• Meta: Isenta`
           : (count >= 8 ? `• Meta (8 clientes): Batida ✓` : `• Meta (8 clientes): ${count}/8 (-R$ 110,00)`);
 
-      const msg = [
+      const lines = [
         `*Fechamento Life Massoterapia (${unitName})*`,
         `Ciclo: ${weekLabel}`,
-        `Terapeuta: *${name}*`,
+        `Integrante: *${name}*`,
         `• Atendimentos: ${count}`,
         metaLine,
-        `• Comissão Bruta: ${formatBRL(grossComm)}`,
-        `*Valor Líquido a Receber: ${formatBRL(netPay)}*`
-      ].join("\n");
+        `• Comissão Massagens: ${formatBRL(grossComm - totalTips)}`
+      ];
+
+      if (totalTips > 0) lines.push(`• Caixinhas (100%): + ${formatBRL(totalTips)}`);
+      if (reembolsoSum > 0) lines.push(`• Reembolso Despesas Clínica: + ${formatBRL(reembolsoSum)}`);
+      if (valesSum > 0) lines.push(`• Vales Adiantados: - ${formatBRL(valesSum)}`);
+      lines.push(`*Valor Líquido a Receber: ${formatBRL(netPay)}*`);
+
+      const msg = lines.join("\n");
 
       navigator.clipboard.writeText(msg).then(() => {
         alert(`Resumo de ${name} copiado! Agora é só colar no WhatsApp.`);
@@ -1792,11 +1975,17 @@
           return acc;
         }, 0);
 
+        const myExpenses = expensesList.filter(e =>
+          e.unit === currentUser.unit && e.therapist === currentUser.name && e.date >= week.startStr && e.date <= week.endStr
+        );
+        const myVales = myExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+        const myReembolsos = myExpenses.filter(e => e.type === "reembolso").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
         const staffObj = staffList.find(m => m.name === currentUser.name);
         const isExempt = isStaffExemptForWeek(staffObj, week.startStr);
         const remaining = Math.max(0, 8 - myCount);
         const penalty = (!isExempt && myCount > 0 && remaining > 0) ? 110 : 0;
-        const netToReceive = Math.max(0, grossComm - penalty);
+        const netToReceive = Math.max(0, grossComm + myReembolsos - penalty - myVales);
 
         const metaStatusText = myCount === 0
           ? "Sem atendimentos na semana"
@@ -1805,6 +1994,11 @@
             : (remaining === 0 ? "Meta batida! Isenta de taxa ✓" : `Faltam ${remaining} atendimento${remaining > 1 ? 's' : ''}`);
 
         const progressPct = isExempt ? 100 : Math.min(100, Math.round((myCount / 8) * 100));
+
+        const subNotes = [];
+        if (myReembolsos > 0) subNotes.push(`+${formatBRL(myReembolsos)} reembolso`);
+        if (penalty > 0) subNotes.push(`-R$ 110 meta`);
+        if (myVales > 0) subNotes.push(`-${formatBRL(myVales)} vales`);
 
         kpiContainer.innerHTML = `
           <div class="glass-card-elevated rounded-2xl p-4 space-y-3">
@@ -1818,7 +2012,7 @@
                 <p class="text-[10px] uppercase tracking-wider text-neutral-400">Valor a Receber (Líquido)</p>
                 <p class="text-xl font-bold text-white mt-0.5">${formatBRL(netToReceive)}</p>
                 <p class="text-[11px] text-neutral-400 mt-0.5">
-                  ${penalty > 0 ? `Bruto ${formatBRL(grossComm)} (-R$ 110 meta)` : `Comissão acumulada ✓`}
+                  ${subNotes.length ? `Bruto ${formatBRL(grossComm)} (${subNotes.join(", ")})` : `Comissão + Caixinhas ✓`}
                 </p>
               </div>
             </div>
@@ -1845,9 +2039,16 @@
         const displayName = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
         const myComm = s.therapist === currentUser.name ? s.comm1 : s.comm2;
         const displayValue = isAdmin ? formatBRL(s.totalCharged) : formatBRL(myComm);
-        const subValueText = isAdmin
-          ? (s.cardFee > 0 ? "+R$ 30 Cartão/Pix" : "Dinheiro")
-          : `Base: ${formatBRL(s.basePrice)}`;
+        const tipAmount = Number(s.tip || 0);
+
+        const subParts = [];
+        if (isAdmin) {
+          subParts.push(getPaymentLabel(s.payment));
+          if (tipAmount > 0) subParts.push(`+${formatBRL(tipAmount)} caixinha`);
+        } else {
+          subParts.push(`À Vista: ${formatBRL(s.basePrice)}`);
+          if (tipAmount > 0) subParts.push(`+${formatBRL(s.therapist === currentUser.name ? (s.tip1 ?? tipAmount) : (s.tip2 ?? 0))} caixinha`);
+        }
 
         return `
           <div class="glass-card rounded-xl p-3.5 flex items-center justify-between gap-3">
@@ -1857,6 +2058,7 @@
                 ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${s.payment}</span>
+                ${tipAmount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>` : ""}
               </div>
               <p class="text-xs text-neutral-400">
                 ${dateBr} às ${s.time} • <span class="text-neutral-200">${s.service}</span>
@@ -1865,7 +2067,7 @@
             </div>
             <div class="text-right shrink-0">
               <p class="text-sm font-bold text-white">${displayValue}</p>
-              <p class="text-[10px] text-neutral-400">${subValueText}</p>
+              <p class="text-[10px] text-neutral-400">${subParts.join(" • ")}</p>
               ${isAdmin ? `
                 <div class="flex items-center justify-end gap-2 mt-1">
                   <button onclick="openEditSessionModal('${s.id}')" class="text-[10px] text-neutral-300 hover:text-white underline">Editar</button>
@@ -1932,7 +2134,8 @@
       );
 
       const totalGross = weekSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
-      const totalCardFees = weekSessions.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
+      const totalCardDiff = weekSessions.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
+      const totalTipsAll = weekSessions.reduce((acc, s) => acc + Number(s.tip || 0), 0);
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
@@ -1946,6 +2149,7 @@
       let totalPenaltiesCollected = 0;
 
       const payrollHtml = unitStaff.map(member => {
+        const unitLabel = member.unit || activeUnitFilter;
         const mySessions = weekSessions.filter(s =>
           (s.therapist === member.name || s.partner === member.name) &&
           (!isAllUnits || !member.unit || s.unit === member.unit)
@@ -1957,12 +2161,25 @@
           return acc;
         }, 0);
 
+        const totalTipsMember = mySessions.reduce((acc, s) => {
+          if (s.therapist === member.name) return acc + Number(s.tip1 ?? s.tip ?? 0);
+          if (s.partner === member.name) return acc + Number(s.tip2 ?? 0);
+          return acc;
+        }, 0);
+
+        const valesSum = weekExpenses
+          .filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+        const reembolsoSum = weekExpenses
+          .filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
         const permanentExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
         const weekExempt = isStaffExemptForWeek(member, week.startStr);
         const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
         totalPenaltiesCollected += penalty;
-        const netPay = Math.max(0, grossComm - penalty);
-        const unitLabel = member.unit || activeUnitFilter;
+        const netPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum);
 
         let statusLine = "";
         if (count === 0) {
@@ -1974,6 +2191,11 @@
             (penalty > 0 ? `<span class="text-red-400 ml-1">(-R$ 110 meta)</span>` : ` <span class="text-emerald-400">✓</span>`);
         }
 
+        const extraTags = [];
+        if (totalTipsMember > 0) extraTags.push(`<span class="text-emerald-400">+${formatBRL(totalTipsMember)} caixinha</span>`);
+        if (reembolsoSum > 0) extraTags.push(`<span class="text-sky-300">+${formatBRL(reembolsoSum)} reembolso compras</span>`);
+        if (valesSum > 0) extraTags.push(`<span class="text-amber-300">-${formatBRL(valesSum)} vale</span>`);
+
         return `
           <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between text-xs gap-2">
             <div>
@@ -1982,6 +2204,7 @@
                 ${isAllUnits ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${unitLabel}</span>` : ""}
               </div>
               <p class="text-[11px] text-neutral-400 mt-0.5">${statusLine}</p>
+              ${extraTags.length ? `<p class="text-[10px] mt-0.5 flex gap-2 flex-wrap">${extraTags.join(" • ")}</p>` : ""}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <div class="text-right mr-1">
@@ -1993,7 +2216,7 @@
                   ${weekExempt ? "Cobrar 110" : "Isentar"}
                 </button>
               ` : ""}
-              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${weekExempt}, ${grossComm}, ${penalty}, ${netPay}, '${week.label}', '${unitLabel}')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
+              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${week.label}', '${unitLabel}')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
                 Copiar
               </button>
             </div>
@@ -2010,19 +2233,20 @@
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Faturamento Bruto</span>
+            <span class="text-neutral-400 block">Faturamento Bruto Total</span>
             <strong class="text-base text-white">${formatBRL(totalGross)}</strong>
+            ${totalTipsAll > 0 ? `<span class="block text-[10px] text-neutral-400">Inclui ${formatBRL(totalTipsAll)} caixinhas</span>` : ""}
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Taxas Cartão/Pix (+R$ 30)</span>
-            <strong class="text-base text-white">${formatBRL(totalCardFees)}</strong>
+            <span class="text-neutral-400 block">Dif. Tabela Cartão/Pix</span>
+            <strong class="text-base text-white">${formatBRL(totalCardDiff)}</strong>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Multas Meta Recebidas</span>
             <strong class="text-base text-white">${formatBRL(totalPenaltiesCollected)}</strong>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Despesas da Semana</span>
+            <span class="text-neutral-400 block">Despesas, Reembolsos & Vales</span>
             <strong class="text-base text-neutral-300">- ${formatBRL(totalExpenses)}</strong>
           </div>
         </div>
@@ -2039,16 +2263,30 @@
       `;
 
       document.getElementById("expenses-list").innerHTML = weekExpenses.length
-        ? weekExpenses.map(e => `
-            <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
-              <span>${e.desc} <span class="text-neutral-500">(${e.date.split('-').reverse().slice(0,2).join('/')}${isAllUnits ? ` • ${e.unit}` : ""})</span></span>
-              <div class="flex items-center gap-3">
-                <strong class="text-white">${formatBRL(e.amount)}</strong>
-                <button onclick="deleteExpense('${e.id}')" class="text-neutral-500 hover:text-red-400">✕</button>
+        ? weekExpenses.map(e => {
+            let badgeHtml = "";
+            if (e.type === "vale") {
+              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200">Descontado de ${e.therapist}</span>`;
+            } else if (e.type === "reembolso") {
+              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-200">Reembolsado p/ ${e.therapist}</span>`;
+            }
+
+            return `
+              <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs gap-2">
+                <div>
+                  <span>${e.desc}</span>
+                  ${badgeHtml}
+                  <span class="text-neutral-500 ml-1">(${e.date.split('-').reverse().slice(0,2).join('/')}${isAllUnits ? ` • ${e.unit}` : ""})</span>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  ${e.receiptUrl ? `<button onclick="openReceiptViewer('${e.id}')" class="btn-secondary px-2 py-1 rounded text-[10px]">Ver Notinha</button>` : ""}
+                  <strong class="text-white">${formatBRL(e.amount)}</strong>
+                  <button onclick="deleteExpense('${e.id}')" class="text-neutral-500 hover:text-red-400">✕</button>
+                </div>
               </div>
-            </div>
-          `).join("")
-        : `<p class="text-xs text-neutral-500">Nenhuma despesa lançada neste ciclo.</p>`;
+            `;
+          }).join("")
+        : `<p class="text-xs text-neutral-500">Nenhuma despesa, reembolso ou vale lançado neste ciclo.</p>`;
     }
 
     function renderMessages() {
@@ -2070,11 +2308,11 @@
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor Base Dinheiro", "Taxa Cartao/Pix", "Total Cobrado", "Parte Casa"]];
+      const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor A Vista", "Dif. Cartao/Pix", "Caixinha", "Total Cobrado", "Parte Casa"]];
       sessionsList
         .filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)
         .forEach(s => {
-          rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.totalCharged, s.houseShare]);
+          rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.tip || 0, s.totalCharged, s.houseShare]);
         });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(";")).join("\n");
       const encodedUri = encodeURI(csvContent);
