@@ -173,7 +173,7 @@
       </div>
     </div>
 
-    <!-- MURAL DE AVISOS FIXO (OCULTO PARA O DONO PARA DEIXAR A TELA EXECUTIVA MAIS LIMPA) -->
+    <!-- MURAL DE AVISOS FIXO -->
     <div id="pinned-notice-banner" class="glass-card-elevated rounded-xl p-3.5 flex items-start justify-between gap-3">
       <div class="flex items-start gap-2.5">
         <span class="text-white text-sm mt-0.5">◈</span>
@@ -199,10 +199,8 @@
         </button>
       </div>
 
-      <!-- KPIs Executivos com Comparativo Semanal -->
       <div id="exec-kpis-box"></div>
 
-      <!-- Ranking Visual das 10 Unidades -->
       <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Desempenho por Unidade (10 Clínicas)</h3>
@@ -211,7 +209,6 @@
         <div id="exec-units-bars" class="space-y-3"></div>
       </div>
 
-      <!-- Conferência por Forma de Pagamento (Executivo) -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
@@ -220,7 +217,6 @@
         <div id="exec-payment-breakdown" class="space-y-2"></div>
       </div>
 
-      <!-- Quantidade & Total por Tipo de Massagem (Executivo) -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Massagens Realizadas no Ciclo</h3>
@@ -230,7 +226,7 @@
       </div>
     </section>
 
-    <!-- ABA 1: LANÇAMENTOS & ATENDIMENTOS (TERAPEUTA & GERÊNCIA) -->
+    <!-- ABA 1: LANÇAMENTOS & ATENDIMENTOS -->
     <section id="tab-sessions" class="space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -242,16 +238,14 @@
         </button>
       </div>
 
-      <!-- KPIs DA SEMANA -->
       <div id="kpi-container"></div>
 
-      <!-- Lista de Atendimentos -->
       <div class="space-y-2.5" id="sessions-list">
         <p class="text-xs text-neutral-500 text-center py-8">Carregando atendimentos...</p>
       </div>
     </section>
 
-    <!-- ABA 2: AGENDA DE SALAS & HORÁRIOS (TERAPEUTA & GERÊNCIA - OCULTA PARA O DONO) -->
+    <!-- ABA 2: AGENDA DE SALAS & HORÁRIOS -->
     <section id="tab-schedule" class="hidden space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -271,7 +265,7 @@
       <div id="bookings-list" class="space-y-2.5"></div>
     </section>
 
-    <!-- ABA 3: FECHAMENTO SEMANAL & CAIXA FINAL (GERÊNCIA & DONO) -->
+    <!-- ABA 3: FECHAMENTO SEMANAL & CAIXA FINAL -->
     <section id="tab-finance" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -288,10 +282,8 @@
         </div>
       </div>
 
-      <!-- Resumo Geral do Caixa -->
       <div class="glass-card rounded-2xl p-4 space-y-3" id="finance-summary-card"></div>
 
-      <!-- CONFERÊNCIA DO CAIXA FINAL POR FORMA DE PAGAMENTO -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Caixa Final por Forma de Pagamento</h3>
@@ -300,7 +292,6 @@
         <div id="finance-payment-breakdown" class="space-y-2"></div>
       </div>
 
-      <!-- RESUMO POR TIPO DE MASSAGEM + TOTAL GERAL -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total por Tipo de Massagem</h3>
@@ -309,16 +300,14 @@
         <div id="finance-service-breakdown" class="space-y-2"></div>
       </div>
 
-      <!-- Apuração por Terapeuta -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração por Terapeuta (Meta: 8 Atendimentos)</h3>
-          <span class="text-[10px] text-neutral-500">Toque em Copiar para WhatsApp</span>
+          <span class="text-[10px] text-neutral-500">0 atendimentos = Folga (não paga R$ 110)</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
 
-      <!-- Despesas e Vales -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Despesas & Vales da Semana</h3>
@@ -335,7 +324,6 @@
         <p class="text-xs text-neutral-400">Valores em dinheiro, dúvidas operacionais e recados</p>
       </div>
 
-      <!-- TABELA OFICIAL EM DINHEIRO -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Tabela Life Massoterapia (Valores em Dinheiro)</h3>
@@ -393,7 +381,6 @@
         </div>
       </div>
 
-      <!-- Enviar Dúvida ou Recado -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold" id="msg-form-title">Enviar Dúvida / Recado para Gerência</h3>
         <textarea id="msg-input" rows="2" placeholder="Escreva sua dúvida sobre horário, sala, vale ou lançamento..." class="w-full rounded-xl p-3 text-xs"></textarea>
@@ -405,10 +392,9 @@
 
       <div id="messages-list" class="space-y-2.5"></div>
 
-      <!-- Gestão de Equipe e Configurações (Gerência & Diretoria) -->
       <div id="manager-settings-box" class="hidden glass-card rounded-2xl p-4 space-y-4 mt-6">
         <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Cadastro de Equipe, PINs & Isenções</h3>
-        <p class="text-[11px] text-neutral-400">Defina um PIN pessoal de 4 dígitos para cada terapeuta acessar apenas a própria conta. Apenas Thaís e terapeutas avulsas/convidadas possuem isenção da taxa de meta (R$ 110).</p>
+        <p class="text-[11px] text-neutral-400">Defina um PIN pessoal de 4 dígitos para cada terapeuta. Terapeutas fixas com 0 atendimentos na semana não pagam taxa de meta.</p>
         
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input type="text" id="new-staff-name" placeholder="Nome (ex: Karol)" class="rounded-xl px-3 py-2 text-xs" />
@@ -424,7 +410,6 @@
 
         <div id="staff-management-list" class="space-y-2"></div>
 
-        <!-- PIN da Gerência da Unidade -->
         <div class="pt-3 border-t border-neutral-800 flex items-center justify-between">
           <span class="text-xs text-neutral-400" id="unit-pin-label">PIN da Gerência (Unidade):</span>
           <div class="flex gap-2">
@@ -433,7 +418,6 @@
           </div>
         </div>
 
-        <!-- PIN Master da Diretoria (Visível apenas logado como Diretoria / Dono) -->
         <div id="owner-master-pin-box" class="hidden pt-3 border-t border-neutral-800 flex items-center justify-between">
           <span class="text-xs text-white font-medium">PIN Master Diretoria / Dono:</span>
           <div class="flex gap-2">
@@ -561,7 +545,6 @@
           <input type="text" id="sess-client" placeholder="Nome ou observação rápida" class="w-full rounded-xl px-3 py-2.5" />
         </div>
 
-        <!-- Prévia Automática do Cálculo -->
         <div class="bg-black border border-neutral-800 rounded-xl p-3 space-y-1 text-[11px]">
           <div class="flex justify-between">
             <span class="text-neutral-400">Valor do serviço (Dinheiro):</span>
@@ -712,6 +695,7 @@
     let expensesList = [];
     let messagesList = [];
     let lockedWeeksMap = {};
+    let weekExemptionsMap = {};
     let appSettings = {
       pin: "1234",
       ownerPin: "9999",
@@ -794,6 +778,13 @@
     function isWeekLocked(unit, weekStartStr) {
       if (!unit || unit === "ALL") return false;
       return Boolean(lockedWeeksMap[`${unit}_${weekStartStr}`]);
+    }
+
+    function isStaffExemptForWeek(member, weekStartStr) {
+      if (!member) return false;
+      if (member.type === "gerente_isenta" || member.type === "avulsa") return true;
+      const unitName = member.unit || activeUnitFilter;
+      return Boolean(weekExemptionsMap[`${unitName}_${weekStartStr}_${member.id}`]);
     }
 
     function formatBRL(val) {
@@ -921,6 +912,14 @@
         lockedWeeksMap = {};
         snap.docs.forEach(d => {
           if (d.data().locked) lockedWeeksMap[d.id] = true;
+        });
+        if (currentUser) renderAll();
+      });
+
+      onSnapshot(collection(db, "isencoes_semana"), (snap) => {
+        weekExemptionsMap = {};
+        snap.docs.forEach(d => {
+          if (d.data().exempt) weekExemptionsMap[d.id] = true;
         });
         if (currentUser) renderAll();
       });
@@ -1074,15 +1073,12 @@
       document.getElementById("header-user-info").innerText = currentUser.name;
       document.getElementById("pinned-notice-banner").classList.toggle("hidden", isOwner);
 
-      // Configuração da barra de navegação por perfil
       const navExec = document.getElementById("nav-executive");
-      const navSessions = document.getElementById("nav-sessions");
       const navSchedule = document.getElementById("nav-schedule");
       const navFinance = document.getElementById("nav-finance");
       const navGrid = document.getElementById("bottom-nav-grid");
 
       if (isOwner) {
-        // Dono: Painel Rede | Atendimentos | Fechamento | Tabela & Avisos (sem Agenda)
         navExec.classList.remove("hidden");
         navExec.classList.add("flex");
         navSchedule.classList.add("hidden");
@@ -1092,7 +1088,6 @@
         navGrid.classList.remove("grid-cols-3");
         navGrid.classList.add("grid-cols-4");
       } else if (currentUser.role === "manager") {
-        // Gerência: Atendimentos | Agenda | Fechamento | Tabela & Avisos
         navExec.classList.add("hidden");
         navExec.classList.remove("flex");
         navSchedule.classList.remove("hidden");
@@ -1102,7 +1097,6 @@
         navGrid.classList.remove("grid-cols-3");
         navGrid.classList.add("grid-cols-4");
       } else {
-        // Terapeuta: Atendimentos | Agenda | Tabela & Avisos
         navExec.classList.add("hidden");
         navExec.classList.remove("flex");
         navSchedule.classList.remove("hidden");
@@ -1124,7 +1118,6 @@
       populateStaffDropdowns();
       renderAll();
 
-      // Tela inicial por perfil
       if (isOwner) {
         switchTab("executive");
       } else {
@@ -1178,6 +1171,22 @@
           reopenedAt: Date.now()
         });
       }
+    };
+
+    window.toggleStaffWeekExemption = async (staffId, unitName, staffName) => {
+      if (!isAdminRole(currentUser.role)) return;
+      const week = getSelectedWeekBounds();
+      const docId = `${unitName}_${week.startStr}_${staffId}`;
+      const currentlyExempt = Boolean(weekExemptionsMap[docId]);
+
+      await setDoc(doc(db, "isencoes_semana", docId), {
+        unit: unitName,
+        weekStart: week.startStr,
+        staffId,
+        staffName,
+        exempt: !currentlyExempt,
+        updatedAt: Date.now()
+      });
     };
 
     window.logout = () => {
@@ -1553,9 +1562,11 @@
     };
 
     window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, penalty, netPay, weekLabel, unitName) => {
-      const metaLine = isExempt
-        ? `• Meta: Isenta`
-        : (count >= 8 ? `• Meta (8 clientes): Batida ✓` : `• Meta (8 clientes): ${count}/8 (-R$ 110,00)`);
+      const metaLine = count === 0
+        ? `• Escala: Folga / Não atendeu na semana (Isenta)`
+        : isExempt
+          ? `• Meta: Isenta`
+          : (count >= 8 ? `• Meta (8 clientes): Batida ✓` : `• Meta (8 clientes): ${count}/8 (-R$ 110,00)`);
 
       const msg = [
         `*Fechamento Life Massoterapia (${unitName})*`,
@@ -1608,7 +1619,7 @@
       }
 
       renderAuditAlerts(unitSessions);
-      renderSessionsAndKPIs(unitSessions);
+      renderSessionsAndKPIs(week, unitSessions);
       renderBookings();
       renderFinance();
       renderMessages();
@@ -1663,7 +1674,6 @@
         </div>
       `;
 
-      // Ranking das 10 unidades com barras proporcionais
       const unitsCard = document.getElementById("exec-units-card");
       if (isAllUnits) {
         unitsCard.classList.remove("hidden");
@@ -1712,6 +1722,7 @@
         return;
       }
 
+      const week = getSelectedWeekBounds();
       const alerts = [];
       const seenSlots = {};
       weekSessions.forEach(s => {
@@ -1724,8 +1735,7 @@
 
       const unitStaff = staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
       unitStaff.forEach(member => {
-        const isExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
-        if (isExempt) return;
+        if (isStaffExemptForWeek(member, week.startStr)) return;
         const count = weekSessions.filter(s => s.therapist === member.name || s.partner === member.name).length;
         if (count >= 6 && count < 8) {
           alerts.push(`Alerta de Meta: ${member.name} está com ${count}/8 atendimentos (faltam ${8 - count} para evitar taxa de R$ 110).`);
@@ -1746,7 +1756,7 @@
       `).join("");
     }
 
-    function renderSessionsAndKPIs(weekSessions) {
+    function renderSessionsAndKPIs(week, weekSessions) {
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
       const visibleSessions = isAdmin
@@ -1783,14 +1793,16 @@
         }, 0);
 
         const staffObj = staffList.find(m => m.name === currentUser.name);
-        const isExempt = staffObj && (staffObj.type === "gerente_isenta" || staffObj.type === "avulsa");
+        const isExempt = isStaffExemptForWeek(staffObj, week.startStr);
         const remaining = Math.max(0, 8 - myCount);
-        const penalty = (!isExempt && remaining > 0) ? 110 : 0;
+        const penalty = (!isExempt && myCount > 0 && remaining > 0) ? 110 : 0;
         const netToReceive = Math.max(0, grossComm - penalty);
 
-        const metaStatusText = isExempt
-          ? "Isenta da meta semanal"
-          : (remaining === 0 ? "Meta batida! Isenta de taxa ✓" : `Faltam ${remaining} atendimento${remaining > 1 ? 's' : ''}`);
+        const metaStatusText = myCount === 0
+          ? "Sem atendimentos na semana"
+          : isExempt
+            ? "Isenta da meta semanal"
+            : (remaining === 0 ? "Meta batida! Isenta de taxa ✓" : `Faltam ${remaining} atendimento${remaining > 1 ? 's' : ''}`);
 
         const progressPct = isExempt ? 100 : Math.min(100, Math.round((myCount / 8) * 100));
 
@@ -1924,7 +1936,6 @@
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
-      // Renderiza Caixa Final por Pagamento e Resumo por Tipo de Massagem
       document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions);
       document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
 
@@ -1946,30 +1957,43 @@
           return acc;
         }, 0);
 
-        const isExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
-        const penalty = (!isExempt && count < 8) ? 110 : 0;
+        const permanentExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
+        const weekExempt = isStaffExemptForWeek(member, week.startStr);
+        const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
         totalPenaltiesCollected += penalty;
         const netPay = Math.max(0, grossComm - penalty);
         const unitLabel = member.unit || activeUnitFilter;
 
+        let statusLine = "";
+        if (count === 0) {
+          statusLine = `Atendimentos: <strong class="text-white">0</strong> <span class="text-neutral-400">• Folga / Não veio (Isenta)</span>`;
+        } else if (weekExempt) {
+          statusLine = `Atendimentos: <strong class="text-white">${count}</strong> <span class="text-emerald-400">• Isenta de meta</span>`;
+        } else {
+          statusLine = `Atendimentos: <strong class="text-white">${count} / 8</strong> (Faltam ${Math.max(0, 8 - count)})` +
+            (penalty > 0 ? `<span class="text-red-400 ml-1">(-R$ 110 meta)</span>` : ` <span class="text-emerald-400">✓</span>`);
+        }
+
         return `
           <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between text-xs gap-2">
             <div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <p class="font-bold text-white">${member.name}</p>
                 ${isAllUnits ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${unitLabel}</span>` : ""}
               </div>
-              <p class="text-[11px] text-neutral-400 mt-0.5">
-                Atendimentos: <strong class="text-white">${count}</strong> ${isExempt ? "(Isenta)" : `/ 8 (Faltam ${Math.max(0, 8 - count)})`}
-                ${penalty > 0 ? `<span class="text-red-400 ml-1">(-R$ 110 meta)</span>` : ""}
-              </p>
+              <p class="text-[11px] text-neutral-400 mt-0.5">${statusLine}</p>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <div class="text-right">
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right mr-1">
                 <p class="text-[10px] text-neutral-400">Repasse Líquido</p>
                 <p class="text-sm font-bold text-white">${formatBRL(netPay)}</p>
               </div>
-              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${isExempt}, ${grossComm}, ${penalty}, ${netPay}, '${week.label}', '${unitLabel}')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
+              ${(!permanentExempt && count > 0 && count < 8) ? `
+                <button onclick="toggleStaffWeekExemption('${member.id}', '${unitLabel}', '${member.name}')" class="btn-secondary px-2 py-1.5 rounded-lg text-[10px]" title="Isentar taxa de R$ 110 apenas nesta semana">
+                  ${weekExempt ? "Cobrar 110" : "Isentar"}
+                </button>
+              ` : ""}
+              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${weekExempt}, ${grossComm}, ${penalty}, ${netPay}, '${week.label}', '${unitLabel}')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
                 Copiar
               </button>
             </div>
