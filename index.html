@@ -481,7 +481,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Terapeuta</label>
-            <select id="sess-therapist" class="w-full rounded-xl px-3 py-2.5"></select>
+            <select id="sess-therapist" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"></select>
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Sala</label>
@@ -521,26 +521,40 @@
 
         <div id="four-hands-partner-box" class="hidden">
           <label class="block text-neutral-400 mb-1">Segunda Terapeuta (4 Mãos — Opcional para Voyeur)</label>
-          <select id="sess-partner" class="w-full rounded-xl px-3 py-2.5"></select>
+          <select id="sess-partner" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5"></select>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Base À Vista (R$)</label>
-            <input type="number" id="sess-base-price" value="220" placeholder="220" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2.5" />
+            <input type="number" id="sess-base-price" value="220" placeholder="220" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Pagamento</label>
-            <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-2 py-2.5">
+            <select id="sess-payment" onchange="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5">
               <option value="A">A — Dinheiro (À vista)</option>
               <option value="C">C — Crédito</option>
               <option value="D">D — Débito</option>
               <option value="P">P — Pix</option>
             </select>
           </div>
+        </div>
+
+        <!-- CAIXINHA INDIVIDUAL (1 TERAPEUTA) -->
+        <div id="single-tip-box">
+          <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$ — 100% Terapeuta)</label>
+          <input type="number" id="sess-tip" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
+        <!-- CAIXINHA SEPARADA (4 MÃOS COM 2 TERAPEUTAS) -->
+        <div id="dual-tip-box" class="hidden grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-neutral-400 mb-1">Caixinha (R$)</label>
-            <input type="number" id="sess-tip" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-2.5 py-2.5" />
+            <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
+            <input type="number" id="sess-tip1" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
+            <input type="number" id="sess-tip2" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
         </div>
 
@@ -558,9 +572,9 @@
             <span class="text-neutral-400">Total Passado / Recebido do Cliente:</span>
             <span class="font-bold text-white" id="preview-total-charged">R$ 220,00</span>
           </div>
-          <div class="flex justify-between border-t border-neutral-800 pt-1">
-            <span class="text-neutral-300 font-medium">Comissão + Caixinha (100% Terapeuta):</span>
-            <span class="font-bold text-white" id="preview-commission">R$ 110,00</span>
+          <div class="flex justify-between border-t border-neutral-800 pt-1 gap-2">
+            <span class="text-neutral-300 font-medium">Repasse (Comissão + Caixinha):</span>
+            <span class="font-bold text-white text-right" id="preview-commission">R$ 110,00</span>
           </div>
         </div>
 
@@ -832,8 +846,6 @@
       return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
-    // Mapeamento oficial corrigido:
-    // C = Crédito | D = Débito | P = Pix | A = Dinheiro (À vista)
     function getPaymentLabel(code) {
       if (code === "C") return "C — Crédito";
       if (code === "D") return "D — Débito";
@@ -1312,6 +1324,8 @@
       document.getElementById("sess-partner").value = "";
       document.getElementById("sess-payment").value = "A";
       document.getElementById("sess-tip").value = "0";
+      document.getElementById("sess-tip1").value = "0";
+      document.getElementById("sess-tip2").value = "0";
       document.getElementById("sess-client").value = prefill?.client || "";
 
       handleServiceChange();
@@ -1348,7 +1362,17 @@
       document.getElementById("sess-partner").value = s.partner || "";
       document.getElementById("sess-base-price").value = s.basePrice;
       document.getElementById("sess-payment").value = s.payment;
-      document.getElementById("sess-tip").value = s.tip || 0;
+
+      if (mode === "4maos" && s.partner) {
+        document.getElementById("sess-tip1").value = s.tip1 ?? 0;
+        document.getElementById("sess-tip2").value = s.tip2 ?? 0;
+        document.getElementById("sess-tip").value = s.tip ?? 0;
+      } else {
+        document.getElementById("sess-tip").value = s.tip ?? 0;
+        document.getElementById("sess-tip1").value = s.tip ?? 0;
+        document.getElementById("sess-tip2").value = 0;
+      }
+
       document.getElementById("sess-client").value = s.client || "";
 
       updateSessionPreview();
@@ -1461,35 +1485,56 @@
     window.updateSessionPreview = () => {
       const base = Number(document.getElementById("sess-base-price").value || 0);
       const pay = document.getElementById("sess-payment").value;
-      const tip = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
       const sel = document.getElementById("sess-service");
       const mode = sel.options[sel.selectedIndex].dataset.mode;
+      const therapist1 = document.getElementById("sess-therapist").value || "Terapeuta 1";
       const partner = document.getElementById("sess-partner").value;
 
-      // A = Dinheiro (À vista) | C, D, P = Tabela Cartão/Pix (+30)
+      const isDual4Hands = (mode === "4maos" && Boolean(partner));
+
+      document.getElementById("single-tip-box").classList.toggle("hidden", isDual4Hands);
+      document.getElementById("dual-tip-box").classList.toggle("hidden", !isDual4Hands);
+
+      let totalTip = 0;
+      let tip1 = 0;
+      let tip2 = 0;
+
+      if (isDual4Hands) {
+        document.getElementById("tip1-label").innerText = `Caixinha ${therapist1} (R$)`;
+        document.getElementById("tip2-label").innerText = `Caixinha ${partner} (R$)`;
+        tip1 = Math.max(0, Number(document.getElementById("sess-tip1").value || 0));
+        tip2 = Math.max(0, Number(document.getElementById("sess-tip2").value || 0));
+        totalTip = tip1 + tip2;
+      } else {
+        tip1 = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
+        totalTip = tip1;
+      }
+
       const cardDiff = (pay === "C" || pay === "D" || pay === "P") ? 30 : 0;
       const serviceTableValue = base + cardDiff;
-      const totalCharged = serviceTableValue + tip;
-
-      let myComm = 0;
-      if (mode === "4maos" && partner) {
-        myComm = (base / 3) + (tip / 2);
-      } else {
-        myComm = (base * 0.5) + tip;
-      }
+      const totalCharged = serviceTableValue + totalTip;
 
       document.getElementById("preview-base").innerText = isCashPayment(pay)
         ? `${formatBRL(serviceTableValue)} (c/ desconto à vista)`
         : `${formatBRL(serviceTableValue)} (Tabela Cartão/Pix)`;
-      document.getElementById("preview-total-charged").innerText = tip > 0
-        ? `${formatBRL(totalCharged)} (inclui ${formatBRL(tip)} caixinha)`
-        : formatBRL(totalCharged);
-      document.getElementById("preview-commission").innerText = (mode === "4maos" && partner)
-        ? `${formatBRL(myComm)} cada terapeuta`
-        : formatBRL(myComm);
-    };
 
-    document.getElementById("sess-partner").addEventListener("change", updateSessionPreview);
+      document.getElementById("preview-total-charged").innerText = totalTip > 0
+        ? `${formatBRL(totalCharged)} (inclui ${formatBRL(totalTip)} caixinha)`
+        : formatBRL(totalCharged);
+
+      if (isDual4Hands) {
+        const comm1 = (base / 3) + tip1;
+        const comm2 = (base / 3) + tip2;
+        if (tip1 === tip2) {
+          document.getElementById("preview-commission").innerText = `${formatBRL(comm1)} cada terapeuta`;
+        } else {
+          document.getElementById("preview-commission").innerText = `${therapist1}: ${formatBRL(comm1)} • ${partner}: ${formatBRL(comm2)}`;
+        }
+      } else {
+        const myComm = (base * 0.5) + tip1;
+        document.getElementById("preview-commission").innerText = formatBRL(myComm);
+      }
+    };
 
     window.saveSession = async () => {
       const editId = document.getElementById("sess-edit-id").value;
@@ -1505,7 +1550,6 @@
       const partner = mode === "4maos" ? document.getElementById("sess-partner").value : "";
       const basePrice = Number(document.getElementById("sess-base-price").value || 0);
       const payment = document.getElementById("sess-payment").value;
-      const tip = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
       const client = document.getElementById("sess-client").value.trim();
 
       if (!date || !time || !therapist || basePrice <= 0) {
@@ -1527,16 +1571,19 @@
       }
 
       const cardFee = (payment === "C" || payment === "D" || payment === "P") ? 30 : 0;
-      let comm1 = 0, comm2 = 0, tip1 = 0, tip2 = 0, houseShare = 0;
+      let comm1 = 0, comm2 = 0, tip1 = 0, tip2 = 0, tip = 0, houseShare = 0;
 
       if (mode === "4maos" && partner) {
-        tip1 = tip / 2;
-        tip2 = tip / 2;
+        tip1 = Math.max(0, Number(document.getElementById("sess-tip1").value || 0));
+        tip2 = Math.max(0, Number(document.getElementById("sess-tip2").value || 0));
+        tip = tip1 + tip2;
         comm1 = (basePrice / 3) + tip1;
         comm2 = (basePrice / 3) + tip2;
         houseShare = (basePrice / 3) + cardFee;
       } else {
-        tip1 = tip;
+        tip1 = Math.max(0, Number(document.getElementById("sess-tip").value || 0));
+        tip2 = 0;
+        tip = tip1;
         comm1 = (basePrice * 0.5) + tip1;
         houseShare = (basePrice * 0.5) + cardFee;
       }
@@ -2040,6 +2087,20 @@
         const myComm = s.therapist === currentUser.name ? s.comm1 : s.comm2;
         const displayValue = isAdmin ? formatBRL(s.totalCharged) : formatBRL(myComm);
         const tipAmount = Number(s.tip || 0);
+        const t1Tip = Number(s.tip1 ?? s.tip ?? 0);
+        const t2Tip = Number(s.tip2 ?? 0);
+
+        let tipBadge = "";
+        if (tipAmount > 0) {
+          if (s.partner) {
+            const parts = [];
+            if (t1Tip > 0) parts.push(`${s.therapist}: ${formatBRL(t1Tip)}`);
+            if (t2Tip > 0) parts.push(`${s.partner}: ${formatBRL(t2Tip)}`);
+            tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha (${parts.join(" • ")})</span>`;
+          } else {
+            tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>`;
+          }
+        }
 
         const subParts = [];
         if (isAdmin) {
@@ -2047,7 +2108,8 @@
           if (tipAmount > 0) subParts.push(`+${formatBRL(tipAmount)} caixinha`);
         } else {
           subParts.push(`À Vista: ${formatBRL(s.basePrice)}`);
-          if (tipAmount > 0) subParts.push(`+${formatBRL(s.therapist === currentUser.name ? (s.tip1 ?? tipAmount) : (s.tip2 ?? 0))} caixinha`);
+          const myTip = s.therapist === currentUser.name ? t1Tip : t2Tip;
+          if (myTip > 0) subParts.push(`+${formatBRL(myTip)} caixinha`);
         }
 
         return `
@@ -2058,7 +2120,7 @@
                 ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${s.payment}</span>
-                ${tipAmount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>` : ""}
+                ${tipBadge}
               </div>
               <p class="text-xs text-neutral-400">
                 ${dateBr} às ${s.time} • <span class="text-neutral-200">${s.service}</span>
@@ -2308,11 +2370,11 @@
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor A Vista", "Dif. Cartao/Pix", "Caixinha", "Total Cobrado", "Parte Casa"]];
+      const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor A Vista", "Dif. Cartao/Pix", "Caixinha T1", "Caixinha T2", "Total Cobrado", "Parte Casa"]];
       sessionsList
         .filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)
         .forEach(s => {
-          rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.tip || 0, s.totalCharged, s.houseShare]);
+          rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, s.basePrice, s.cardFee, s.tip1 ?? s.tip ?? 0, s.tip2 ?? 0, s.totalCharged, s.houseShare]);
         });
       const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(";")).join("\n");
       const encodedUri = encodeURI(csvContent);
