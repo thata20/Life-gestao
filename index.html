@@ -209,13 +209,22 @@
         <div id="exec-units-bars" class="space-y-3"></div>
       </div>
 
-      <!-- SUB-ABAS NO PAINEL EXECUTIVO (RESUMO GERAL / CARTÃO DE CRÉDITO) -->
-      <div id="exec-subtabs-bar" class="flex items-center gap-2">
-        <button onclick="switchExecSubTab('overview')" id="exec-subtab-overview" class="btn-primary px-3.5 py-2 rounded-xl text-xs">
+      <!-- SUB-ABAS NO PAINEL EXECUTIVO (IGUAIS EM TODAS AS CLÍNICAS) -->
+      <div id="exec-subtabs-bar" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="switchExecSubTab('overview')" id="exec-subtab-overview" class="btn-primary px-3 py-2 rounded-xl text-xs shrink-0">
           Resumo & Pagamentos
         </button>
-        <button onclick="switchExecSubTab('credit')" id="exec-subtab-credit" class="btn-secondary px-3.5 py-2 rounded-xl text-xs">
-          Cartão de Crédito (Detalhado)
+        <button onclick="switchExecSubTab('C')" id="exec-subtab-C" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
+          Crédito
+        </button>
+        <button onclick="switchExecSubTab('D')" id="exec-subtab-D" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
+          Débito
+        </button>
+        <button onclick="switchExecSubTab('P')" id="exec-subtab-P" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
+          Pix
+        </button>
+        <button onclick="switchExecSubTab('A')" id="exec-subtab-A" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
+          Dinheiro
         </button>
       </div>
 
@@ -223,12 +232,12 @@
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
-            <span class="text-[10px] text-neutral-400">Valor cheio • Clique em Cartão p/ abrir</span>
+            <span class="text-[10px] text-neutral-400">Valor cheio • Clique em qualquer linha p/ abrir</span>
           </div>
           <div id="exec-payment-breakdown" class="space-y-2"></div>
         </div>
 
-        <div id="exec-credit-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5"></div>
+        <div id="exec-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5"></div>
 
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
@@ -239,12 +248,12 @@
         </div>
       </div>
 
-      <div id="exec-credit-tab-panel" class="hidden glass-card rounded-2xl p-4 space-y-3">
+      <div id="exec-method-tab-panel" class="hidden glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-          <h3 class="text-xs uppercase tracking-wider text-white font-semibold" id="exec-credit-tab-title">Lançamentos em Cartão de Crédito</h3>
-          <span class="text-[10px] text-neutral-400">Valor integral (inclui caixinha no total do cartão)</span>
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold" id="exec-method-tab-title">Lançamentos</h3>
+          <span class="text-[10px] text-neutral-400">Valor integral (inclui caixinha no total)</span>
         </div>
-        <div id="exec-credit-tab-list" class="space-y-2"></div>
+        <div id="exec-method-tab-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -292,7 +301,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold tracking-wide">Fechamento Semanal & Caixa Final</h2>
-          <p class="text-xs text-neutral-400">Cartões/Pix, Massagens, Reembolsos, Vales e Saldo</p>
+          <p class="text-xs text-neutral-400">Cartões/Pix, Depósitos em Dinheiro, Massagens, Vales e Saldo</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-toggle-week-lock" onclick="toggleWeekLock()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">
@@ -309,9 +318,22 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Caixa Final por Forma de Pagamento</h3>
-          <span class="text-[10px] text-neutral-400">C Crédito • D Débito • P Pix • A À Vista</span>
+          <span class="text-[10px] text-neutral-400">Clique em C, D, P ou A p/ abrir lista</span>
         </div>
         <div id="finance-payment-breakdown" class="space-y-2"></div>
+        <div id="finance-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
+      </div>
+
+      <!-- NOVO BLOCO: DEPÓSITOS EM DINHEIRO POR DIA (SUBSTITUI A FOLHA DE PAPEL) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Depósitos em Dinheiro (A) por Dia — Sem Papel</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Registre o depósito de cada dia com a foto do comprovante (substitui o grampo na folha)</p>
+          </div>
+          <button onclick="openDepositModal()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Registrar Depósito</button>
+        </div>
+        <div id="cash-deposits-daily-list" class="space-y-2"></div>
       </div>
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
@@ -725,7 +747,48 @@
     </div>
   </div>
 
-  <!-- MODAL VISUALIZAR FOTO DA NOTINHA -->
+  <!-- MODAL DEPÓSITO EM DINHEIRO DO DIA (SUBSTITUI FOLHA GRAMPEADA) -->
+  <div id="deposit-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider">Registrar Depósito em Dinheiro</h3>
+        <button onclick="closeModal('deposit-modal')" class="text-neutral-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-neutral-400 mb-1">Dia Referente do Caixa</label>
+            <input type="date" id="dep-date" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-neutral-400 mb-1">Valor Depositado (R$)</label>
+            <input type="number" id="dep-amount" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Observação / Identificação (Opcional)</label>
+          <input type="text" id="dep-note" placeholder="Ex: Depósito Itaú envelope / caixa sexta" class="w-full rounded-xl px-3 py-2.5" />
+        </div>
+
+        <div>
+          <label class="block text-neutral-400 mb-1">Foto do Comprovante de Depósito (Substitui a folha)</label>
+          <input type="file" id="dep-receipt-input" accept="image/*" capture="environment" onchange="handleDepositReceiptUpload(event)" class="w-full rounded-xl px-3 py-2 text-[11px]" />
+          <div id="dep-receipt-preview-box" class="hidden mt-2 relative">
+            <img id="dep-receipt-preview" src="" alt="Comprovante de Depósito" class="max-h-36 rounded-xl border border-neutral-700 object-contain mx-auto" />
+            <button type="button" onclick="clearDepositReceiptPhoto()" class="mt-1 text-[10px] text-red-400 underline block mx-auto">Remover foto</button>
+          </div>
+        </div>
+
+        <button id="btn-save-deposit" onclick="saveDeposit()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
+          Salvar Depósito & Comprovante
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZAR FOTO DA NOTINHA / COMPROVANTE -->
   <div id="receipt-viewer-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeModal('receipt-viewer-modal')">
     <div class="glass-card-elevated max-w-md w-full rounded-2xl p-4 space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
@@ -766,15 +829,18 @@
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
     let activeExecSubTab = "overview";
-    let isCreditInlineDrawerOpen = false;
+    let expandedMethodCode = null;
+    let expandedFinanceMethodCode = null;
     let staffList = [];
     let sessionsList = [];
     let bookingsList = [];
     let expensesList = [];
+    let depositsList = [];
     let lockedWeeksMap = {};
     let weekExemptionsMap = {};
     let weekPrizeOverridesMap = {};
     let pendingReceiptBase64 = "";
+    let pendingDepositReceiptBase64 = "";
     let appSettings = {
       pin: "1234",
       ownerPin: "9999",
@@ -922,12 +988,18 @@
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
-      const { fullValueOnly = false, clickableCredit = false } = options;
+      const {
+        fullValueOnly = false,
+        expandableMethods = false,
+        activeExpandedCode = null,
+        toggleFnName = "toggleMethodInlineDrawer"
+      } = options;
+
       const methods = [
-        { code: "C", label: "C — Cartão de Crédito" },
-        { code: "D", label: "D — Cartão de Débito" },
-        { code: "P", label: "P — Pix" },
-        { code: "A", label: "A — Dinheiro (À vista)" }
+        { code: "C", label: "C — Cartão de Crédito", shortName: "Cartão de Crédito" },
+        { code: "D", label: "D — Cartão de Débito", shortName: "Cartão de Débito" },
+        { code: "P", label: "P — Pix", shortName: "Pix" },
+        { code: "A", label: "A — Dinheiro (À vista)", shortName: "Dinheiro (À vista)" }
       ];
 
       let grandBase = 0;
@@ -948,6 +1020,9 @@
         grandTips += tipSum;
         grandTotal += totalSum;
 
+        const isExpandable = expandableMethods && (m.code === "C" || m.code === "D" || m.code === "P" || m.code === "A");
+        const isExpanded = isExpandable && activeExpandedCode === m.code;
+
         let detailsHtml = "";
         if (!fullValueOnly) {
           const details = [];
@@ -956,13 +1031,15 @@
           if (details.length) {
             detailsHtml = `<span class="block text-[10px] text-neutral-400 mt-0.5">${details.join(" • ")}</span>`;
           }
-        } else if (clickableCredit && m.code === "C") {
-          detailsHtml = `<span class="block text-[10px] text-neutral-300 mt-0.5 underline">Clique para abrir a lista de cartões de crédito (${count})</span>`;
+          if (isExpandable) {
+            detailsHtml += `<span class="block text-[10px] text-neutral-300 mt-0.5 underline">Clique para ver os ${count} lançamentos</span>`;
+          }
+        } else if (isExpandable) {
+          detailsHtml = `<span class="block text-[10px] text-neutral-300 mt-0.5 underline">Clique para abrir a lista de ${m.shortName.toLowerCase()} (${count})</span>`;
         }
 
-        const isCreditRow = clickableCredit && m.code === "C";
-        const rowAttrs = isCreditRow
-          ? `onclick="toggleCreditInlineDrawer()" role="button" tabindex="0" class="flex items-center justify-between bg-black hover:bg-neutral-900 border ${isCreditInlineDrawerOpen ? 'border-white' : 'border-neutral-700'} rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors"`
+        const rowAttrs = isExpandable
+          ? `onclick="${toggleFnName}('${m.code}')" role="button" tabindex="0" class="flex items-center justify-between bg-black hover:bg-neutral-900 border ${isExpanded ? 'border-white' : 'border-neutral-700'} rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors"`
           : `class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs"`;
 
         return `
@@ -974,7 +1051,7 @@
             </div>
             <div class="text-right flex items-center gap-2">
               <strong class="text-sm text-white">${formatBRL(totalSum)}</strong>
-              ${isCreditRow ? `<span class="text-xs text-neutral-300">${isCreditInlineDrawerOpen ? "▲" : "▼"}</span>` : ""}
+              ${isExpandable ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
             </div>
           </div>
         `;
@@ -996,14 +1073,23 @@
       `;
     }
 
-    function buildCreditCardsListHTML(creditSessions, isAllUnits) {
-      if (!creditSessions || creditSessions.length === 0) {
-        return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em cartão de crédito neste ciclo.</p>`;
+    function getMethodTitle(code) {
+      if (code === "C") return "Cartão de Crédito";
+      if (code === "D") return "Cartão de Débito";
+      if (code === "P") return "Pix";
+      if (code === "A") return "Dinheiro (À vista)";
+      return "Lançamentos";
+    }
+
+    function buildMethodListHTML(methodSessions, code, isAllUnits) {
+      const label = getMethodTitle(code);
+      if (!methodSessions || methodSessions.length === 0) {
+        return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em ${label.toLowerCase()} neste ciclo.</p>`;
       }
 
-      const creditSum = creditSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+      const methodSum = methodSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
 
-      const items = creditSessions.map((s, idx) => {
+      const items = methodSessions.map((s, idx) => {
         const therapistsLabel = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
         return `
           <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
@@ -1031,10 +1117,10 @@
         <div class="space-y-2">${items}</div>
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
           <div>
-            <span class="font-bold uppercase tracking-wider text-white">Total Cartão de Crédito</span>
-            <span class="block text-[10px] text-neutral-400">${creditSessions.length} ${creditSessions.length === 1 ? "cartão" : "cartões"} no ciclo</span>
+            <span class="font-bold uppercase tracking-wider text-white">Total ${label}</span>
+            <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "lançamento" : "lançamentos"} no ciclo</span>
           </div>
-          <strong class="text-base text-white">${formatBRL(creditSum)}</strong>
+          <strong class="text-base text-white">${formatBRL(methodSum)}</strong>
         </div>
       `;
     }
@@ -1145,6 +1231,11 @@
 
       onSnapshot(query(collection(db, "despesas"), orderBy("date", "asc")), (snap) => {
         expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (currentUser) renderFinance();
+      });
+
+      onSnapshot(query(collection(db, "depositos"), orderBy("date", "asc")), (snap) => {
+        depositsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (currentUser) renderFinance();
       });
     }
@@ -1306,7 +1397,8 @@
       document.getElementById("btn-pin-notice").classList.toggle("hidden", !isAdmin);
 
       activeExecSubTab = "overview";
-      isCreditInlineDrawerOpen = false;
+      expandedMethodCode = null;
+      expandedFinanceMethodCode = null;
       syncExecSubTabUI();
 
       syncSettingsPinInputs();
@@ -1323,41 +1415,55 @@
     window.switchExecSubTab = (subTab) => {
       activeExecSubTab = subTab;
       syncExecSubTabUI();
+      renderAll();
     };
 
-    window.toggleCreditInlineDrawer = () => {
-      isCreditInlineDrawerOpen = !isCreditInlineDrawerOpen;
+    window.toggleMethodInlineDrawer = (code) => {
+      expandedMethodCode = (expandedMethodCode === code) ? null : code;
       renderAll();
+    };
+
+    window.toggleFinanceMethodDrawer = (code) => {
+      expandedFinanceMethodCode = (expandedFinanceMethodCode === code) ? null : code;
+      renderFinance();
     };
 
     function syncExecSubTabUI() {
       const btnOverview = document.getElementById("exec-subtab-overview");
-      const btnCredit = document.getElementById("exec-subtab-credit");
+      const btnC = document.getElementById("exec-subtab-C");
+      const btnD = document.getElementById("exec-subtab-D");
+      const btnP = document.getElementById("exec-subtab-P");
+      const btnA = document.getElementById("exec-subtab-A");
       const panelOverview = document.getElementById("exec-overview-panel");
-      const panelCredit = document.getElementById("exec-credit-tab-panel");
-      if (!btnOverview || !btnCredit || !panelOverview || !panelCredit) return;
+      const panelMethod = document.getElementById("exec-method-tab-panel");
+      if (!btnOverview || !btnC || !btnD || !btnP || !btnA || !panelOverview || !panelMethod) return;
 
-      if (activeExecSubTab === "credit") {
-        btnCredit.classList.remove("btn-secondary");
-        btnCredit.classList.add("btn-primary");
-        btnOverview.classList.remove("btn-primary");
-        btnOverview.classList.add("btn-secondary");
+      [btnOverview, btnC, btnD, btnP, btnA].forEach(btn => {
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-secondary");
+      });
+
+      if (activeExecSubTab === "C" || activeExecSubTab === "D" || activeExecSubTab === "P" || activeExecSubTab === "A") {
+        const activeBtn = document.getElementById(`exec-subtab-${activeExecSubTab}`);
+        if (activeBtn) {
+          activeBtn.classList.remove("btn-secondary");
+          activeBtn.classList.add("btn-primary");
+        }
         panelOverview.classList.add("hidden");
-        panelCredit.classList.remove("hidden");
+        panelMethod.classList.remove("hidden");
       } else {
         btnOverview.classList.remove("btn-secondary");
         btnOverview.classList.add("btn-primary");
-        btnCredit.classList.remove("btn-primary");
-        btnCredit.classList.add("btn-secondary");
         panelOverview.classList.remove("hidden");
-        panelCredit.classList.add("hidden");
+        panelMethod.classList.add("hidden");
       }
     }
 
     window.switchOwnerUnitView = () => {
       if (currentUser.role !== "owner") return;
       activeUnitFilter = document.getElementById("owner-unit-switcher").value;
-      isCreditInlineDrawerOpen = false;
+      expandedMethodCode = null;
+      expandedFinanceMethodCode = null;
       syncSettingsPinInputs();
       populateStaffDropdowns();
       renderAll();
@@ -1578,6 +1684,17 @@
       document.getElementById("expense-modal").classList.remove("hidden");
     };
 
+    window.openDepositModal = (prefillDate = "", prefillAmount = "") => {
+      const week = getSelectedWeekBounds();
+      const today = getTodayStr();
+      const defaultDate = prefillDate || ((today >= week.startStr && today <= week.endStr) ? today : week.startStr);
+      document.getElementById("dep-date").value = defaultDate;
+      document.getElementById("dep-amount").value = prefillAmount !== "" && prefillAmount > 0 ? Number(prefillAmount).toFixed(2) : "";
+      document.getElementById("dep-note").value = "";
+      clearDepositReceiptPhoto();
+      document.getElementById("deposit-modal").classList.remove("hidden");
+    };
+
     window.toggleExpensePersonBox = () => {
       const type = document.getElementById("exp-type").value;
       const box = document.getElementById("exp-person-box");
@@ -1593,10 +1710,7 @@
       }
     };
 
-    window.handleReceiptUpload = (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-
+    function compressImageFile(file, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -1618,14 +1732,21 @@
           canvas.height = height;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
-          pendingReceiptBase64 = canvas.toDataURL("image/jpeg", 0.65);
-
-          document.getElementById("exp-receipt-preview").src = pendingReceiptBase64;
-          document.getElementById("exp-receipt-preview-box").classList.remove("hidden");
+          callback(canvas.toDataURL("image/jpeg", 0.65));
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    window.handleReceiptUpload = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        pendingReceiptBase64 = dataUrl;
+        document.getElementById("exp-receipt-preview").src = pendingReceiptBase64;
+        document.getElementById("exp-receipt-preview-box").classList.remove("hidden");
+      });
     };
 
     window.clearReceiptPhoto = () => {
@@ -1634,6 +1755,68 @@
       if (input) input.value = "";
       document.getElementById("exp-receipt-preview").src = "";
       document.getElementById("exp-receipt-preview-box").classList.add("hidden");
+    };
+
+    window.handleDepositReceiptUpload = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        pendingDepositReceiptBase64 = dataUrl;
+        document.getElementById("dep-receipt-preview").src = pendingDepositReceiptBase64;
+        document.getElementById("dep-receipt-preview-box").classList.remove("hidden");
+      });
+    };
+
+    window.clearDepositReceiptPhoto = () => {
+      pendingDepositReceiptBase64 = "";
+      const input = document.getElementById("dep-receipt-input");
+      if (input) input.value = "";
+      document.getElementById("dep-receipt-preview").src = "";
+      document.getElementById("dep-receipt-preview-box").classList.add("hidden");
+    };
+
+    window.saveDeposit = async () => {
+      const date = document.getElementById("dep-date").value;
+      const amount = Number(document.getElementById("dep-amount").value || 0);
+      const note = document.getElementById("dep-note").value.trim();
+      const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
+
+      if (!date) return alert("Selecione o dia referente do depósito.");
+      if (amount <= 0) return alert("Informe o valor depositado.");
+
+      const btn = document.getElementById("btn-save-deposit");
+      btn.disabled = true;
+      btn.innerText = "Salvando...";
+
+      try {
+        await addDoc(collection(db, "depositos"), {
+          unit: targetUnit,
+          date,
+          amount,
+          note,
+          receiptUrl: pendingDepositReceiptBase64 || "",
+          createdBy: currentUser.name,
+          createdAt: Date.now()
+        });
+        closeModal("deposit-modal");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Salvar Depósito & Comprovante";
+      }
+    };
+
+    window.deleteDeposit = async (id) => {
+      if (confirm("Remover este registro de depósito?")) {
+        await deleteDoc(doc(db, "depositos", id));
+      }
+    };
+
+    window.openDepositReceiptViewer = (depositId) => {
+      const dep = depositsList.find(item => item.id === depositId);
+      if (!dep || !dep.receiptUrl) return;
+      document.getElementById("receipt-viewer-title").innerText = `Depósito ${formatDateWithWeekday(dep.date)} • ${formatBRL(dep.amount)}`;
+      document.getElementById("receipt-viewer-img").src = dep.receiptUrl;
+      document.getElementById("receipt-viewer-modal").classList.remove("hidden");
     };
 
     window.openReceiptViewer = (expenseId) => {
@@ -2037,7 +2220,7 @@
 
     function renderExecutiveDashboard(week, weekSessions) {
       const isAllUnits = activeUnitFilter === "ALL";
-      const isBotafogoOrSingleUnit = !isAllUnits;
+      const scopeLabel = isAllUnits ? "Todas as Unidades (Rede)" : `Unidade ${activeUnitFilter}`;
 
       document.getElementById("exec-subtitle").innerText = isAllUnits
         ? "Consolidado das 10 unidades da rede"
@@ -2124,32 +2307,34 @@
       }
 
       document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, {
-        fullValueOnly: isBotafogoOrSingleUnit,
-        clickableCredit: isBotafogoOrSingleUnit
+        fullValueOnly: true,
+        expandableMethods: true,
+        activeExpandedCode: expandedMethodCode,
+        toggleFnName: "toggleMethodInlineDrawer"
       });
 
-      const creditSessions = weekSessions.filter(s => s.payment === "C");
-      const creditListHtml = buildCreditCardsListHTML(creditSessions, isAllUnits);
-
-      const inlineDrawer = document.getElementById("exec-credit-inline-drawer");
-      if (isBotafogoOrSingleUnit && isCreditInlineDrawerOpen) {
+      const inlineDrawer = document.getElementById("exec-method-inline-drawer");
+      if (expandedMethodCode === "C" || expandedMethodCode === "D" || expandedMethodCode === "P" || expandedMethodCode === "A") {
+        const drawerSessions = weekSessions.filter(s => s.payment === expandedMethodCode);
+        const drawerHtml = buildMethodListHTML(drawerSessions, expandedMethodCode, isAllUnits);
         inlineDrawer.classList.remove("hidden");
         inlineDrawer.innerHTML = `
           <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-            <h4 class="text-xs uppercase tracking-wider text-white font-semibold">Cartões de Crédito — ${activeUnitFilter}</h4>
-            <button onclick="toggleCreditInlineDrawer()" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button>
+            <h4 class="text-xs uppercase tracking-wider text-white font-semibold">${getMethodTitle(expandedMethodCode)} — ${scopeLabel}</h4>
+            <button onclick="toggleMethodInlineDrawer('${expandedMethodCode}')" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button>
           </div>
-          ${creditListHtml}
+          ${drawerHtml}
         `;
       } else {
         inlineDrawer.classList.add("hidden");
         inlineDrawer.innerHTML = "";
       }
 
-      document.getElementById("exec-credit-tab-title").innerText = isAllUnits
-        ? "Lançamentos em Cartão de Crédito — Toda a Rede"
-        : `Lançamentos em Cartão de Crédito — ${activeUnitFilter}`;
-      document.getElementById("exec-credit-tab-list").innerHTML = creditListHtml;
+      if (activeExecSubTab === "C" || activeExecSubTab === "D" || activeExecSubTab === "P" || activeExecSubTab === "A") {
+        const tabSessions = weekSessions.filter(s => s.payment === activeExecSubTab);
+        document.getElementById("exec-method-tab-title").innerText = `Lançamentos em ${getMethodTitle(activeExecSubTab)} — ${scopeLabel}`;
+        document.getElementById("exec-method-tab-list").innerHTML = buildMethodListHTML(tabSessions, activeExecSubTab, isAllUnits);
+      }
 
       document.getElementById("exec-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
       syncExecSubTabUI();
@@ -2428,6 +2613,9 @@
       const weekExpenses = expensesList.filter(e =>
         (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr
       );
+      const weekDeposits = depositsList.filter(d =>
+        (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr
+      );
 
       const totalGross = weekSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
       const totalCardDiff = weekSessions.reduce((acc, s) => acc + Number(s.cardFee || 0), 0);
@@ -2435,7 +2623,122 @@
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + Number(s.houseShare || 0), 0);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
-      document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions);
+      document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, {
+        fullValueOnly: false,
+        expandableMethods: true,
+        activeExpandedCode: expandedFinanceMethodCode,
+        toggleFnName: "toggleFinanceMethodDrawer"
+      });
+
+      const finDrawer = document.getElementById("finance-method-inline-drawer");
+      if (expandedFinanceMethodCode === "C" || expandedFinanceMethodCode === "D" || expandedFinanceMethodCode === "P" || expandedFinanceMethodCode === "A") {
+        const drawerSessions = weekSessions.filter(s => s.payment === expandedFinanceMethodCode);
+        const drawerHtml = buildMethodListHTML(drawerSessions, expandedFinanceMethodCode, isAllUnits);
+        finDrawer.classList.remove("hidden");
+        finDrawer.innerHTML = `
+          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h4 class="text-xs uppercase tracking-wider text-white font-semibold">Lista — ${getMethodTitle(expandedFinanceMethodCode)}</h4>
+            <button onclick="toggleFinanceMethodDrawer('${expandedFinanceMethodCode}')" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button>
+          </div>
+          ${drawerHtml}
+        `;
+      } else {
+        finDrawer.classList.add("hidden");
+        finDrawer.innerHTML = "";
+      }
+
+      // RENDERIZA OS DEPÓSITOS EM DINHEIRO POR DIA DA SEMANA (SEM PAPEL)
+      const weekDays = getWeekDaysList(week.startStr);
+      let weekCashInTotal = 0;
+      let weekDrawerOutTotal = 0;
+      let weekDepositedTotal = 0;
+
+      const dailyDepositsHtml = weekDays.map(dayStr => {
+        const dayCashIn = weekSessions
+          .filter(s => s.date === dayStr && s.payment === "A")
+          .reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+
+        const dayDrawerOut = weekExpenses
+          .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale"))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+        const dayExpectedDeposit = Math.max(0, dayCashIn - dayDrawerOut);
+        const dayDeposits = weekDeposits.filter(d => d.date === dayStr);
+        const dayDepositedSum = dayDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+        const dayPending = dayExpectedDeposit - dayDepositedSum;
+
+        weekCashInTotal += dayCashIn;
+        weekDrawerOutTotal += dayDrawerOut;
+        weekDepositedTotal += dayDepositedSum;
+
+        let statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-400">Sem dinheiro no dia</span>`;
+        if (dayExpectedDeposit > 0 || dayDepositedSum > 0) {
+          if (dayPending <= 0) {
+            statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-semibold">Depositado ✓</span>`;
+          } else {
+            statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold">Falta ${formatBRL(dayPending)}</span>`;
+          }
+        }
+
+        const receiptsListHtml = dayDeposits.map(d => `
+          <div class="flex items-center justify-between bg-neutral-900/90 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px] gap-2 mt-1.5">
+            <div>
+              <span class="text-white font-semibold">Depósito: ${formatBRL(d.amount)}</span>
+              ${isAllUnits ? `<span class="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-white text-black font-semibold">${d.unit}</span>` : ""}
+              ${d.note ? `<span class="text-neutral-400"> • ${d.note}</span>` : ""}
+              ${d.createdBy ? `<span class="text-neutral-500"> (${d.createdBy})</span>` : ""}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${d.receiptUrl
+                ? `<button onclick="openDepositReceiptViewer('${d.id}')" class="btn-secondary px-2 py-0.5 rounded text-[10px]">Ver Comprovante</button>`
+                : `<span class="text-[10px] text-neutral-500">Sem foto</span>`}
+              <button onclick="deleteDeposit('${d.id}')" class="text-neutral-500 hover:text-red-400">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="bg-black border border-neutral-800 rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
+                ${statusBadge}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-neutral-300">A depositar: <strong class="text-white">${formatBRL(dayExpectedDeposit)}</strong></span>
+                ${!isAllUnits ? `
+                  <button onclick="openDepositModal('${dayStr}', ${dayPending > 0 ? dayPending : dayExpectedDeposit})" class="btn-secondary px-2.5 py-1 rounded-lg text-[10px]">
+                    + Depósito
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+            ${(dayCashIn > 0 || dayDrawerOut > 0) ? `
+              <p class="text-[10px] text-neutral-400">
+                Entradas em A: ${formatBRL(dayCashIn)}${dayDrawerOut > 0 ? ` • Saídas gaveta (despesa/vale): -${formatBRL(dayDrawerOut)}` : ""}
+              </p>
+            ` : ""}
+            ${receiptsListHtml}
+          </div>
+        `;
+      }).join("");
+
+      const weekPendingTotal = Math.max(0, weekCashInTotal - weekDrawerOutTotal) - weekDepositedTotal;
+      document.getElementById("cash-deposits-daily-list").innerHTML = `
+        ${dailyDepositsHtml}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Resumo Depósitos da Semana</span>
+            <span class="block text-[10px] text-neutral-400">
+              Esperado: ${formatBRL(Math.max(0, weekCashInTotal - weekDrawerOutTotal))} • Depositado: ${formatBRL(weekDepositedTotal)}
+            </span>
+          </div>
+          <strong class="text-sm ${weekPendingTotal <= 0 ? 'text-emerald-400' : 'text-amber-300'}">
+            ${weekPendingTotal <= 0 ? "Tudo depositado ✓" : `Falta ${formatBRL(weekPendingTotal)}`}
+          </strong>
+        </div>
+      `;
+
       document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
 
       const managerFixed = isAllUnits ? 0 : 200;
