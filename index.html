@@ -231,7 +231,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold tracking-wide">Atendimentos do Ciclo</h2>
-          <p class="text-xs text-neutral-400" id="sessions-subtitle">Acompanhamento de atendimentos, caixinhas e metas</p>
+          <p class="text-xs text-neutral-400" id="sessions-subtitle">Massagens separadas por dia da semana (Sex a Qui)</p>
         </div>
         <button id="btn-new-session" onclick="openSessionModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">
           + Novo Atendimento
@@ -240,7 +240,7 @@
 
       <div id="kpi-container"></div>
 
-      <div class="space-y-2.5" id="sessions-list">
+      <div class="space-y-4" id="sessions-list">
         <p class="text-xs text-neutral-500 text-center py-8">Carregando atendimentos...</p>
       </div>
     </section>
@@ -303,7 +303,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe</h3>
-          <span class="text-[10px] text-neutral-500">Soma caixinhas e reembolsos • Desconta vales</span>
+          <span class="text-[10px] text-neutral-500">Gerência + Prêmio • Caixinhas • Reembolsos • Vales</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
@@ -739,6 +739,7 @@
     ];
 
     const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    const WEEKDAYS_FULL = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
@@ -802,6 +803,26 @@
       const dd = String(d).padStart(2, "0");
       const mm = String(m).padStart(2, "0");
       return `${dd}/${mm} (${dayName})`;
+    }
+
+    function formatFullDayCardTitle(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      const fullDay = WEEKDAYS_FULL[dt.getDay()];
+      const dd = String(d).padStart(2, "0");
+      const mm = String(m).padStart(2, "0");
+      return `${fullDay} • ${dd}/${mm}`;
+    }
+
+    function getWeekDaysList(startStr) {
+      const [y, m, d] = startStr.split("-").map(Number);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(y, m - 1, d + i, 12, 0, 0);
+        days.push(toLocalDateStr(dt));
+      }
+      return days;
     }
 
     function getWeekBoundsForDate(baseDate) {
@@ -1807,7 +1828,7 @@
       alert(`PIN Master da Diretoria atualizado para ${newOwnerPin}!`);
     };
 
-    window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, totalTips, penalty, valesSum, reembolsoSum, netPay, weekLabel, unitName) => {
+    window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, totalTips, penalty, valesSum, reembolsoSum, netPay, weekLabel, unitName, managerExtra = 0) => {
       const metaLine = count === 0
         ? `• Escala: Folga / Não atendeu na semana (Isenta)`
         : isExempt
@@ -1823,6 +1844,7 @@
         `• Comissão Massagens: ${formatBRL(grossComm - totalTips)}`
       ];
 
+      if (managerExtra > 0) lines.push(`• Gerência + Prêmio: + ${formatBRL(managerExtra)}`);
       if (totalTips > 0) lines.push(`• Caixinhas (100%): + ${formatBRL(totalTips)}`);
       if (reembolsoSum > 0) lines.push(`• Reembolso Despesas Clínica: + ${formatBRL(reembolsoSum)}`);
       if (valesSum > 0) lines.push(`• Vales Adiantados: - ${formatBRL(valesSum)}`);
@@ -2034,7 +2056,7 @@
         kpiContainer.innerHTML = `
           <div class="grid grid-cols-3 gap-2.5">
             <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Atendimentos</p>
+              <p class="text-[10px] uppercase text-neutral-400">Massagens</p>
               <p class="text-lg font-bold mt-0.5">${weekSessions.length}</p>
             </div>
             <div class="glass-card rounded-xl p-3">
@@ -2105,74 +2127,96 @@
         `;
       }
 
-      if (visibleSessions.length === 0) {
-        document.getElementById("sessions-list").innerHTML = `
-          <div class="glass-card rounded-2xl p-8 text-center text-xs text-neutral-500">
-            Nenhum atendimento registrado neste ciclo.
-          </div>
-        `;
-        return;
-      }
+      const weekDays = getWeekDaysList(week.startStr);
+      const dayCardsHtml = weekDays.map(dayStr => {
+        const daySessions = visibleSessions.filter(s => s.date === dayStr);
+        const dayTotalValue = daySessions.reduce((acc, s) => {
+          if (isAdmin) return acc + Number(s.totalCharged || 0);
+          const myComm = s.therapist === currentUser.name ? Number(s.comm1 || 0) : Number(s.comm2 || 0);
+          return acc + myComm;
+        }, 0);
 
-      document.getElementById("sessions-list").innerHTML = visibleSessions.map(s => {
-        const dateWithDay = formatDateWithWeekday(s.date);
-        const displayName = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
-        const myComm = s.therapist === currentUser.name ? s.comm1 : s.comm2;
-        const displayValue = isAdmin ? formatBRL(s.totalCharged) : formatBRL(myComm);
-        const tipAmount = Number(s.tip || 0);
-        const t1Tip = Number(s.tip1 ?? s.tip ?? 0);
-        const t2Tip = Number(s.tip2 ?? 0);
+        const itemsHtml = daySessions.length
+          ? daySessions.map((s, idx) => {
+              const displayName = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
+              const myComm = s.therapist === currentUser.name ? s.comm1 : s.comm2;
+              const displayValue = isAdmin ? formatBRL(s.totalCharged) : formatBRL(myComm);
+              const tipAmount = Number(s.tip || 0);
+              const t1Tip = Number(s.tip1 ?? s.tip ?? 0);
+              const t2Tip = Number(s.tip2 ?? 0);
 
-        let tipBadge = "";
-        if (tipAmount > 0) {
-          if (s.partner) {
-            const parts = [];
-            if (t1Tip > 0) parts.push(`${s.therapist}: ${formatBRL(t1Tip)}`);
-            if (t2Tip > 0) parts.push(`${s.partner}: ${formatBRL(t2Tip)}`);
-            tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha (${parts.join(" • ")})</span>`;
-          } else {
-            tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>`;
-          }
-        }
+              let tipBadge = "";
+              if (tipAmount > 0) {
+                if (s.partner) {
+                  const parts = [];
+                  if (t1Tip > 0) parts.push(`${s.therapist}: ${formatBRL(t1Tip)}`);
+                  if (t2Tip > 0) parts.push(`${s.partner}: ${formatBRL(t2Tip)}`);
+                  tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha (${parts.join(" • ")})</span>`;
+                } else {
+                  tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>`;
+                }
+              }
 
-        const subParts = [];
-        if (isAdmin) {
-          subParts.push(getPaymentLabel(s.payment));
-          if (tipAmount > 0) subParts.push(`+${formatBRL(tipAmount)} caixinha`);
-        } else {
-          subParts.push(`À Vista: ${formatBRL(s.basePrice)}`);
-          const myTip = s.therapist === currentUser.name ? t1Tip : t2Tip;
-          if (myTip > 0) subParts.push(`+${formatBRL(myTip)} caixinha`);
-        }
+              const subParts = [];
+              if (isAdmin) {
+                subParts.push(getPaymentLabel(s.payment));
+                if (tipAmount > 0) subParts.push(`+${formatBRL(tipAmount)} caixinha`);
+              } else {
+                subParts.push(`À Vista: ${formatBRL(s.basePrice)}`);
+                const myTip = s.therapist === currentUser.name ? t1Tip : t2Tip;
+                if (myTip > 0) subParts.push(`+${formatBRL(myTip)} caixinha`);
+              }
+
+              return `
+                <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">${idx + 1}ª massagem</span>
+                      <span class="text-xs font-bold text-white">${displayName}</span>
+                      ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${s.payment}</span>
+                      ${tipBadge}
+                    </div>
+                    <p class="text-xs text-neutral-400">
+                      <span class="text-neutral-200 font-medium">${s.time}</span> • <span class="text-neutral-200">${s.service}</span>
+                      ${s.client ? `• ${s.client}` : ""}
+                    </p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-sm font-bold text-white">${displayValue}</p>
+                    <p class="text-[10px] text-neutral-400">${subParts.join(" • ")}</p>
+                    ${isAdmin ? `
+                      <div class="flex items-center justify-end gap-2 mt-1">
+                        <button onclick="openEditSessionModal('${s.id}')" class="text-[10px] text-neutral-300 hover:text-white underline">Editar</button>
+                        <button onclick="deleteSession('${s.id}')" class="text-[10px] text-neutral-500 hover:text-red-400">Excluir</button>
+                      </div>
+                    ` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<p class="text-xs text-neutral-500 py-1">Nenhuma massagem neste dia.</p>`;
 
         return `
-          <div class="glass-card rounded-xl p-3.5 flex items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold text-white">${displayName}</span>
-                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${s.payment}</span>
-                ${tipBadge}
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">${formatFullDayCardTitle(dayStr)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">
+                  ${daySessions.length} ${daySessions.length === 1 ? "massagem" : "massagens"}
+                </span>
               </div>
-              <p class="text-xs text-neutral-400">
-                <span class="text-neutral-200 font-medium">${dateWithDay}</span> às ${s.time} • <span class="text-neutral-200">${s.service}</span>
-                ${s.client ? `• ${s.client}` : ""}
-              </p>
+              <span class="text-xs font-bold text-white">${formatBRL(dayTotalValue)}</span>
             </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-bold text-white">${displayValue}</p>
-              <p class="text-[10px] text-neutral-400">${subParts.join(" • ")}</p>
-              ${isAdmin ? `
-                <div class="flex items-center justify-end gap-2 mt-1">
-                  <button onclick="openEditSessionModal('${s.id}')" class="text-[10px] text-neutral-300 hover:text-white underline">Editar</button>
-                  <button onclick="deleteSession('${s.id}')" class="text-[10px] text-neutral-500 hover:text-red-400">Excluir</button>
-                </div>
-              ` : ""}
+            <div class="space-y-2">
+              ${itemsHtml}
             </div>
           </div>
         `;
       }).join("");
+
+      document.getElementById("sessions-list").innerHTML = dayCardsHtml;
     }
 
     function renderBookings() {
@@ -2239,6 +2283,14 @@
       document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions);
       document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
 
+      const managerFixed = isAllUnits ? 0 : 200;
+      const autoPrize = calculateWeeklyPrize(totalGross);
+      const prizeDocId = `${activeUnitFilter}_${week.startStr}`;
+      const overrideObj = (!isAllUnits && weekPrizeOverridesMap[prizeDocId]) ? weekPrizeOverridesMap[prizeDocId] : null;
+      const hasCustomPrize = overrideObj && typeof overrideObj.customPrize === "number";
+      const managerPrize = isAllUnits ? 0 : (hasCustomPrize ? overrideObj.customPrize : autoPrize);
+      const managerTotalBonus = managerFixed + managerPrize;
+
       const unitStaff = isAllUnits
         ? staffList
         : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
@@ -2272,11 +2324,14 @@
           .filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
           .reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
+        const isThaisManagerRow = (!isAllUnits && member.type === "gerente_isenta");
+        const extraManagerPay = isThaisManagerRow ? managerTotalBonus : 0;
+
         const permanentExempt = (member.type === "gerente_isenta" || member.type === "avulsa");
         const weekExempt = isStaffExemptForWeek(member, week.startStr);
         const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
         totalPenaltiesCollected += penalty;
-        const netPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum);
+        const netPay = Math.max(0, grossComm + extraManagerPay + reembolsoSum - penalty - valesSum);
 
         let statusLine = "";
         if (count === 0) {
@@ -2289,6 +2344,7 @@
         }
 
         const extraTags = [];
+        if (extraManagerPay > 0) extraTags.push(`<span class="text-white font-medium">+${formatBRL(extraManagerPay)} gerência+prêmio</span>`);
         if (totalTipsMember > 0) extraTags.push(`<span class="text-emerald-400">+${formatBRL(totalTipsMember)} caixinha</span>`);
         if (reembolsoSum > 0) extraTags.push(`<span class="text-sky-300">+${formatBRL(reembolsoSum)} reembolso compras</span>`);
         if (valesSum > 0) extraTags.push(`<span class="text-amber-300">-${formatBRL(valesSum)} vale</span>`);
@@ -2313,7 +2369,7 @@
                   ${weekExempt ? "Cobrar 110" : "Isentar"}
                 </button>
               ` : ""}
-              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${week.label}', '${unitLabel}')" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
+              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${week.label}', '${unitLabel}', ${extraManagerPay})" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
                 Copiar
               </button>
             </div>
@@ -2323,14 +2379,7 @@
 
       document.getElementById("team-payroll-list").innerHTML = payrollHtml || `<p class="text-xs text-neutral-500">Nenhuma terapeuta cadastrada.</p>`;
 
-      const managerFixed = isAllUnits ? 0 : 200;
-      const autoPrize = calculateWeeklyPrize(totalGross);
-      const prizeDocId = `${activeUnitFilter}_${week.startStr}`;
-      const overrideObj = (!isAllUnits && weekPrizeOverridesMap[prizeDocId]) ? weekPrizeOverridesMap[prizeDocId] : null;
-      const hasCustomPrize = overrideObj && typeof overrideObj.customPrize === "number";
-      const managerPrize = isAllUnits ? 0 : (hasCustomPrize ? overrideObj.customPrize : autoPrize);
-
-      const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - totalExpenses - managerFixed - managerPrize;
+      const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - totalExpenses - managerTotalBonus;
 
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
@@ -2369,6 +2418,10 @@
                   Ajustar
                 </button>
               </div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-neutral-800/70">
+              <span class="text-neutral-200 font-medium">Total Gerência + Prêmio (Thaís):</span>
+              <strong class="text-white">${formatBRL(managerTotalBonus)}</strong>
             </div>
           </div>
         ` : ""}
