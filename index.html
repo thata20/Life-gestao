@@ -820,7 +820,9 @@
       const days = [];
       for (let i = 0; i < 7; i++) {
         const dt = new Date(y, m - 1, d + i, 12, 0, 0);
-        days.push(toLocalDateStr(dt));
+        if (dt.getDay() !== 0) {
+          days.push(toLocalDateStr(dt));
+        }
       }
       return days;
     }
