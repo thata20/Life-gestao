@@ -209,20 +209,42 @@
         <div id="exec-units-bars" class="space-y-3"></div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
-          <span class="text-[10px] text-neutral-400">Crédito • Débito • Pix • À Vista</span>
-        </div>
-        <div id="exec-payment-breakdown" class="space-y-2"></div>
+      <!-- SUB-ABAS NO PAINEL EXECUTIVO (RESUMO GERAL / CARTÃO DE CRÉDITO) -->
+      <div id="exec-subtabs-bar" class="flex items-center gap-2">
+        <button onclick="switchExecSubTab('overview')" id="exec-subtab-overview" class="btn-primary px-3.5 py-2 rounded-xl text-xs">
+          Resumo & Pagamentos
+        </button>
+        <button onclick="switchExecSubTab('credit')" id="exec-subtab-credit" class="btn-secondary px-3.5 py-2 rounded-xl text-xs">
+          Cartão de Crédito (Detalhado)
+        </button>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-          <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Massagens Realizadas no Ciclo</h3>
-          <span class="text-[10px] text-neutral-400">Quantidade & Faturamento</span>
+      <div id="exec-overview-panel" class="space-y-4">
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
+            <span class="text-[10px] text-neutral-400">Valor cheio • Clique em Cartão p/ abrir</span>
+          </div>
+          <div id="exec-payment-breakdown" class="space-y-2"></div>
         </div>
-        <div id="exec-service-breakdown" class="space-y-2"></div>
+
+        <div id="exec-credit-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5"></div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Massagens Realizadas no Ciclo</h3>
+            <span class="text-[10px] text-neutral-400">Quantidade & Faturamento</span>
+          </div>
+          <div id="exec-service-breakdown" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="exec-credit-tab-panel" class="hidden glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <h3 class="text-xs uppercase tracking-wider text-white font-semibold" id="exec-credit-tab-title">Lançamentos em Cartão de Crédito</h3>
+          <span class="text-[10px] text-neutral-400">Valor integral (inclui caixinha no total do cartão)</span>
+        </div>
+        <div id="exec-credit-tab-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -743,6 +765,8 @@
 
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
+    let activeExecSubTab = "overview";
+    let isCreditInlineDrawerOpen = false;
     let staffList = [];
     let sessionsList = [];
     let bookingsList = [];
@@ -897,7 +921,8 @@
       return code === "A";
     }
 
-    function buildPaymentBreakdownHTML(sessions) {
+    function buildPaymentBreakdownHTML(sessions, options = {}) {
+      const { fullValueOnly = false, clickableCredit = false } = options;
       const methods = [
         { code: "C", label: "C — Cartão de Crédito" },
         { code: "D", label: "D — Cartão de Débito" },
@@ -923,34 +948,93 @@
         grandTips += tipSum;
         grandTotal += totalSum;
 
-        const details = [];
-        if (diffSum > 0) details.push(`À Vista: ${formatBRL(baseSum)} + Dif. Cartão/Pix: ${formatBRL(diffSum)}`);
-        if (tipSum > 0) details.push(`Caixinhas: ${formatBRL(tipSum)}`);
+        let detailsHtml = "";
+        if (!fullValueOnly) {
+          const details = [];
+          if (diffSum > 0) details.push(`À Vista: ${formatBRL(baseSum)} + Dif. Cartão/Pix: ${formatBRL(diffSum)}`);
+          if (tipSum > 0) details.push(`Caixinhas: ${formatBRL(tipSum)}`);
+          if (details.length) {
+            detailsHtml = `<span class="block text-[10px] text-neutral-400 mt-0.5">${details.join(" • ")}</span>`;
+          }
+        } else if (clickableCredit && m.code === "C") {
+          detailsHtml = `<span class="block text-[10px] text-neutral-300 mt-0.5 underline">Clique para abrir a lista de cartões de crédito (${count})</span>`;
+        }
+
+        const isCreditRow = clickableCredit && m.code === "C";
+        const rowAttrs = isCreditRow
+          ? `onclick="toggleCreditInlineDrawer()" role="button" tabindex="0" class="flex items-center justify-between bg-black hover:bg-neutral-900 border ${isCreditInlineDrawerOpen ? 'border-white' : 'border-neutral-700'} rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors"`
+          : `class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs"`;
 
         return `
-          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs">
+          <div ${rowAttrs}>
             <div>
               <span class="font-bold text-white">${m.label}</span>
               <span class="text-neutral-400 ml-1.5">(${count}x)</span>
-              ${details.length ? `<span class="block text-[10px] text-neutral-400 mt-0.5">${details.join(" • ")}</span>` : ""}
+              ${detailsHtml}
             </div>
-            <div class="text-right">
+            <div class="text-right flex items-center gap-2">
               <strong class="text-sm text-white">${formatBRL(totalSum)}</strong>
+              ${isCreditRow ? `<span class="text-xs text-neutral-300">${isCreditInlineDrawerOpen ? "▲" : "▼"}</span>` : ""}
             </div>
           </div>
         `;
       }).join("");
+
+      const totalSubLine = fullValueOnly
+        ? `<span class="block text-[10px] text-neutral-400">Valor cheio de cada entrada</span>`
+        : `<span class="block text-[10px] text-neutral-400">Massagens: ${formatBRL(grandBase + grandDiff)} ${grandTips > 0 ? `• Caixinhas: ${formatBRL(grandTips)}` : ""}</span>`;
 
       return `
         ${rowsHtml}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Total Geral Recebido</span>
-            <span class="block text-[10px] text-neutral-400">
-              Massagens: ${formatBRL(grandBase + grandDiff)} ${grandTips > 0 ? `• Caixinhas: ${formatBRL(grandTips)}` : ""}
-            </span>
+            ${totalSubLine}
           </div>
           <strong class="text-base text-white">${formatBRL(grandTotal)}</strong>
+        </div>
+      `;
+    }
+
+    function buildCreditCardsListHTML(creditSessions, isAllUnits) {
+      if (!creditSessions || creditSessions.length === 0) {
+        return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em cartão de crédito neste ciclo.</p>`;
+      }
+
+      const creditSum = creditSessions.reduce((acc, s) => acc + Number(s.totalCharged || 0), 0);
+
+      const items = creditSessions.map((s, idx) => {
+        const therapistsLabel = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
+        return `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">#${idx + 1}</span>
+                <span class="font-bold text-white">${therapistsLabel}</span>
+                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
+              </div>
+              <p class="text-[11px] text-neutral-400">
+                ${formatDateWithWeekday(s.date)} às <span class="text-neutral-200">${s.time}</span> • <span class="text-neutral-200">${s.service}</span>
+                ${s.client ? `• ${s.client}` : ""}
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <strong class="text-sm text-white">${formatBRL(s.totalCharged)}</strong>
+              <span class="block text-[10px] text-neutral-400">Valor cheio</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-2">${items}</div>
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Total Cartão de Crédito</span>
+            <span class="block text-[10px] text-neutral-400">${creditSessions.length} ${creditSessions.length === 1 ? "cartão" : "cartões"} no ciclo</span>
+          </div>
+          <strong class="text-base text-white">${formatBRL(creditSum)}</strong>
         </div>
       `;
     }
@@ -1221,6 +1305,10 @@
       document.getElementById("owner-master-pin-box").classList.toggle("hidden", !isOwner);
       document.getElementById("btn-pin-notice").classList.toggle("hidden", !isAdmin);
 
+      activeExecSubTab = "overview";
+      isCreditInlineDrawerOpen = false;
+      syncExecSubTabUI();
+
       syncSettingsPinInputs();
       populateStaffDropdowns();
       renderAll();
@@ -1232,9 +1320,44 @@
       }
     };
 
+    window.switchExecSubTab = (subTab) => {
+      activeExecSubTab = subTab;
+      syncExecSubTabUI();
+    };
+
+    window.toggleCreditInlineDrawer = () => {
+      isCreditInlineDrawerOpen = !isCreditInlineDrawerOpen;
+      renderAll();
+    };
+
+    function syncExecSubTabUI() {
+      const btnOverview = document.getElementById("exec-subtab-overview");
+      const btnCredit = document.getElementById("exec-subtab-credit");
+      const panelOverview = document.getElementById("exec-overview-panel");
+      const panelCredit = document.getElementById("exec-credit-tab-panel");
+      if (!btnOverview || !btnCredit || !panelOverview || !panelCredit) return;
+
+      if (activeExecSubTab === "credit") {
+        btnCredit.classList.remove("btn-secondary");
+        btnCredit.classList.add("btn-primary");
+        btnOverview.classList.remove("btn-primary");
+        btnOverview.classList.add("btn-secondary");
+        panelOverview.classList.add("hidden");
+        panelCredit.classList.remove("hidden");
+      } else {
+        btnOverview.classList.remove("btn-secondary");
+        btnOverview.classList.add("btn-primary");
+        btnCredit.classList.remove("btn-primary");
+        btnCredit.classList.add("btn-secondary");
+        panelOverview.classList.remove("hidden");
+        panelCredit.classList.add("hidden");
+      }
+    }
+
     window.switchOwnerUnitView = () => {
       if (currentUser.role !== "owner") return;
       activeUnitFilter = document.getElementById("owner-unit-switcher").value;
+      isCreditInlineDrawerOpen = false;
       syncSettingsPinInputs();
       populateStaffDropdowns();
       renderAll();
@@ -1914,6 +2037,8 @@
 
     function renderExecutiveDashboard(week, weekSessions) {
       const isAllUnits = activeUnitFilter === "ALL";
+      const isBotafogoOrSingleUnit = !isAllUnits;
+
       document.getElementById("exec-subtitle").innerText = isAllUnits
         ? "Consolidado das 10 unidades da rede"
         : `Visão executiva • Unidade ${activeUnitFilter}`;
@@ -1998,8 +2123,36 @@
         unitsCard.classList.add("hidden");
       }
 
-      document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions);
+      document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, {
+        fullValueOnly: isBotafogoOrSingleUnit,
+        clickableCredit: isBotafogoOrSingleUnit
+      });
+
+      const creditSessions = weekSessions.filter(s => s.payment === "C");
+      const creditListHtml = buildCreditCardsListHTML(creditSessions, isAllUnits);
+
+      const inlineDrawer = document.getElementById("exec-credit-inline-drawer");
+      if (isBotafogoOrSingleUnit && isCreditInlineDrawerOpen) {
+        inlineDrawer.classList.remove("hidden");
+        inlineDrawer.innerHTML = `
+          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <h4 class="text-xs uppercase tracking-wider text-white font-semibold">Cartões de Crédito — ${activeUnitFilter}</h4>
+            <button onclick="toggleCreditInlineDrawer()" class="text-[11px] text-neutral-300 hover:text-white underline">Fechar</button>
+          </div>
+          ${creditListHtml}
+        `;
+      } else {
+        inlineDrawer.classList.add("hidden");
+        inlineDrawer.innerHTML = "";
+      }
+
+      document.getElementById("exec-credit-tab-title").innerText = isAllUnits
+        ? "Lançamentos em Cartão de Crédito — Toda a Rede"
+        : `Lançamentos em Cartão de Crédito — ${activeUnitFilter}`;
+      document.getElementById("exec-credit-tab-list").innerHTML = creditListHtml;
+
       document.getElementById("exec-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
+      syncExecSubTabUI();
     }
 
     function renderAuditAlerts(weekSessions) {
