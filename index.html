@@ -998,16 +998,17 @@
         tip1 = Math.max(0, Number(tip1Input || 0));
         tip2 = Math.max(0, Number(tip2Input || 0));
         tip = tip1 + tip2;
-        const halfBase = base * 0.5;
-        comm1 = halfBase + tip1;
-        comm2 = halfBase + tip2;
-        houseShare = serviceAmount - (halfBase * 2);
+        const therapistShare = base / 3;
+        comm1 = therapistShare + tip1;
+        comm2 = therapistShare + tip2;
+        houseShare = serviceAmount - (therapistShare * 2);
       } else {
         tip1 = Math.max(0, Number(tipInput || 0));
         tip2 = 0;
         tip = tip1;
-        comm1 = (base * 0.5) + tip1;
-        houseShare = serviceAmount - (base * 0.5);
+        const therapistShare = base * 0.5;
+        comm1 = therapistShare + tip1;
+        houseShare = serviceAmount - therapistShare;
       }
 
       const totalCharged = serviceAmount + tip;
@@ -1027,7 +1028,6 @@
       };
     }
 
-    // Valor de referência em dinheiro da massagem (base já com -R$ 30)
     function getSessionCashReference(s) {
       const base = Number(s.basePrice || 0);
       if (base > 0) return base;
@@ -1035,12 +1035,10 @@
       return isCashPayment(s.payment) ? charged : Math.max(0, charged - 30);
     }
 
-    // Soma das massagens do dia/semana nos valores em dinheiro (base de ganho/folha)
     function sumSessionsCashBasis(list) {
       return list.reduce((acc, s) => acc + getSessionCashReference(s), 0);
     }
 
-    // Valor cheio cobrado no método (para C, D, P já inclui +R$ 30; para A já tem -R$ 30) + caixinha
     function getSessionTotalCharged(s) {
       if (typeof s.totalCharged === "number") return s.totalCharged;
       const calc = computeSessionAmounts(s.basePrice, s.payment, s.partner ? "4maos" : "individual", s.partner, s.tip, s.tip1, s.tip2);
@@ -1954,7 +1952,7 @@
 
       if (isDual4Hands) {
         if (calc.comm1 === calc.comm2) {
-          document.getElementById("preview-commission").innerText = `${formatBRL(calc.comm1)} cada terapeuta`;
+          document.getElementById("preview-commission").innerText = `${formatBRL(calc.comm1)} cada terapeuta (÷3 + caixinha)`;
         } else {
           document.getElementById("preview-commission").innerText = `${therapist1}: ${formatBRL(calc.comm1)} • ${partner}: ${formatBRL(calc.comm2)}`;
         }
