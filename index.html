@@ -2969,8 +2969,12 @@
         }, 0);
 
         const totalTipsMember = mySessions.reduce((acc, s) => {
-          if (s.therapist === member.name) return acc + Number(s.tip1 ?? s.tip ?? 0);
-          if (s.partner === member.name) return acc + Number(s.tip2 ?? 0);
+          if (s.partner) {
+            if (s.therapist === member.name) return acc + Number(s.tip1 ?? 0);
+            if (s.partner === member.name) return acc + Number(s.tip2 ?? 0);
+            return acc;
+          }
+          if (s.therapist === member.name) return acc + Number(s.tip ?? s.tip1 ?? 0);
           return acc;
         }, 0);
 
@@ -3058,7 +3062,7 @@
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Bruto Total Cobrado</span>
             <strong class="text-base text-white">${formatBRL(totalGrossCharged)}</strong>
-            ${totalTipsAll > 0 ? `<span class="block text-[10px] text-neutral-400">Inclui ${formatBRL(totalTipsAll)} caixinhas</span>` : ""}
+            <span class="block text-[10px] text-emerald-300">Caixinhas (100% equ.): ${formatBRL(totalTipsAll)}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Despesas, Reembolsos & Vales</span>
