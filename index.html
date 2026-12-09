@@ -1072,9 +1072,17 @@
     }
 
     function getWeekCashOutflows(weekExpenses) {
-      return weekExpenses
+      return (weekExpenses || [])
         .filter(e => e.type === "casa" || e.type === "vale")
         .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
+    function getCashNetAmount(sessions, expenses = []) {
+      const cashGross = (sessions || [])
+        .filter(s => s.payment === "A")
+        .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const outflows = getWeekCashOutflows(expenses);
+      return Math.max(0, cashGross - outflows);
     }
 
     function getSessionCardFee(s) {
@@ -1107,7 +1115,8 @@
       const {
         expandableMethods = false,
         activeExpandedCode = null,
-        toggleFnName = "toggleMethodInlineDrawer"
+        toggleFnName = "toggleMethodInlineDrawer",
+        weekExpenses = []
       } = options;
 
       const methods = [
@@ -1117,6 +1126,8 @@
         { code: "P", label: "P — Pix", shortName: "Pix" }
       ];
 
+      const cashOutflows = getWeekCashOutflows(weekExpenses);
+
       let grandNoFeeSum = 0;
       let grandFees = 0;
       let grandTips = 0;
@@ -1125,12 +1136,16 @@
       const rowsHtml = methods.map(m => {
         const filtered = sessions.filter(s => s.payment === m.code);
         const count = filtered.length;
-        const noFeeSum = filtered.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+        const rawNoFeeSum = filtered.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+        const isCashRow = m.code === "A";
+        const appliedCashOutflow = isCashRow ? Math.min(rawNoFeeSum, cashOutflows) : 0;
+        const displaySum = isCashRow ? Math.max(0, rawNoFeeSum - cashOutflows) : rawNoFeeSum;
+
         const feeSum = filtered.reduce((acc, s) => acc + getSessionCardFee(s), 0);
         const tipSum = filtered.reduce((acc, s) => acc + getSessionTipValue(s), 0);
         const chargedSum = filtered.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
 
-        grandNoFeeSum += noFeeSum;
+        grandNoFeeSum += displaySum;
         grandFees += feeSum;
         grandTips += tipSum;
         grandCharged += chargedSum;
@@ -1140,6 +1155,9 @@
 
         const subDetails = [];
         if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
+        if (isCashRow && appliedCashOutflow > 0) {
+          subDetails.push(`Bruto: ${formatBRL(rawNoFeeSum)} • Desc. vales/despesas: -${formatBRL(appliedCashOutflow)}`);
+        }
         if (m.code !== "A" && count > 0) {
           subDetails.push(`Cobrado total: ${formatBRL(chargedSum)} (R$ 30 fora)`);
         }
@@ -1148,6 +1166,10 @@
         const rowAttrs = isExpandable
           ? `onclick="${toggleFnName}('${m.code}')" role="button" tabindex="0" class="flex items-center justify-between bg-black hover:bg-neutral-900 border ${isExpanded ? 'border-white' : 'border-neutral-700'} rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors"`
           : `class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs"`;
+
+        const rightLabel = isCashRow
+          ? (appliedCashOutflow > 0 ? "Espécie líquida" : "Espécie + caixinha")
+          : "Massagem + caixinha";
 
         return `
           <div ${rowAttrs}>
@@ -1158,8 +1180,8 @@
             </div>
             <div class="text-right flex items-center gap-2">
               <div>
-                <strong class="text-sm text-white">${formatBRL(noFeeSum)}</strong>
-                <span class="block text-[10px] text-neutral-400">${m.code === "A" ? "Espécie + caixinha" : "Massagem + caixinha"}</span>
+                <strong class="text-sm text-white">${formatBRL(displaySum)}</strong>
+                <span class="block text-[10px] text-neutral-400">${rightLabel}</span>
               </div>
               ${isExpandable ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
             </div>
@@ -1173,7 +1195,7 @@
           <div>
             <span class="font-bold uppercase tracking-wider text-white">Soma Formas (Massagens + Caixinhas)</span>
             <span class="block text-[10px] text-neutral-400">
-              Caixinhas: ${formatBRL(grandTips)} • R$ 30 fora: -${formatBRL(grandFees)} • Cobrado total: ${formatBRL(grandCharged)}
+              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Desc. espécie: -${formatBRL(Math.min(sessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0), cashOutflows))}` : ""} • R$ 30 fora: -${formatBRL(grandFees)} • Cobrado total: ${formatBRL(grandCharged)}
             </span>
           </div>
           <strong class="text-base text-white">${formatBRL(grandNoFeeSum)}</strong>
@@ -1346,7 +1368,10 @@
 
       onSnapshot(query(collection(db, "despesas"), orderBy("date", "asc")), (snap) => {
         expensesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (currentUser) renderFinance();
+        if (currentUser) {
+          renderAll();
+          renderFinance();
+        }
       });
 
       onSnapshot(query(collection(db, "depositos"), orderBy("date", "asc")), (snap) => {
@@ -2392,17 +2417,21 @@
         )
       );
 
+      const unitExpenses = expensesList.filter(e =>
+        (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr
+      );
+
       if (currentUser.role === "owner") {
-        renderExecutiveDashboard(week, unitSessions);
+        renderExecutiveDashboard(week, unitSessions, unitExpenses);
       }
 
       renderAuditAlerts(unitSessions);
-      renderSessionsAndKPIs(week, unitSessions);
+      renderSessionsAndKPIs(week, unitSessions, unitExpenses);
       renderBookings();
       renderFinance();
     }
 
-    function renderExecutiveDashboard(week, weekSessions) {
+    function renderExecutiveDashboard(week, weekSessions, weekExpenses = []) {
       const isAllUnits = activeUnitFilter === "ALL";
       const scopeLabel = isAllUnits ? "Todas as Unidades (Rede)" : `Unidade ${escapeHtml(activeUnitFilter)}`;
 
@@ -2493,7 +2522,8 @@
       document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, {
         expandableMethods: true,
         activeExpandedCode: expandedMethodCode,
-        toggleFnName: "toggleMethodInlineDrawer"
+        toggleFnName: "toggleMethodInlineDrawer",
+        weekExpenses
       });
 
       const inlineDrawer = document.getElementById("exec-method-inline-drawer");
@@ -2564,7 +2594,7 @@
       `).join("");
     }
 
-    function renderSessionsAndKPIs(week, weekSessions) {
+    function renderSessionsAndKPIs(week, weekSessions, weekExpenses = []) {
       const isAdmin = isAdminRole(currentUser.role);
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
       const visibleSessions = isAdmin
@@ -2581,9 +2611,7 @@
         const pixWithoutFeeTotal = weekSessions
           .filter(s => s.payment === "P")
           .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
-        const cashReceived = weekSessions
-          .filter(s => s.payment === "A")
-          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+        const cashReceived = getCashNetAmount(weekSessions, weekExpenses);
 
         kpiContainer.innerHTML = `
           <div class="grid grid-cols-3 gap-2.5">
@@ -2830,7 +2858,9 @@
 
       // Total da semana = somente massagens (sem caixinha e sem R$ 30)
       const weekMassageOnlyTotal = sumSessionsWithoutFee(weekSessions);
-      const totalCashOnly = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const totalCashGross = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const weekCashOutflows = getWeekCashOutflows(weekExpenses);
+      const totalCashOnly = getCashNetAmount(weekSessions, weekExpenses);
       const totalCardNoFee = weekSessions.filter(s => s.payment === "C" || s.payment === "D").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
       const totalPixNoFee = weekSessions.filter(s => s.payment === "P").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
       const totalCardPixExtras = weekSessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
@@ -2838,16 +2868,15 @@
       const totalTipsAll = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-      const weekCashOutflows = getWeekCashOutflows(weekExpenses);
       const totalValesWeek = weekExpenses
         .filter(e => e.type === "vale")
         .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-      const netCashAfterOutflows = totalCashOnly - weekCashOutflows;
 
       document.getElementById("finance-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, {
         expandableMethods: true,
         activeExpandedCode: expandedFinanceMethodCode,
-        toggleFnName: "toggleFinanceMethodDrawer"
+        toggleFnName: "toggleFinanceMethodDrawer",
+        weekExpenses
       });
 
       const finDrawer = document.getElementById("finance-method-inline-drawer");
@@ -3073,8 +3102,8 @@
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Semana (Massagens)</span>
             <strong class="text-base text-white">${formatBRL(weekMassageOnlyTotal)}</strong>
-            <span class="block text-[10px] text-neutral-400">Dinheiro (A): ${formatBRL(totalCashOnly)} • ${weekSessions.length} clientes</span>
-            <span class="block text-[10px] text-amber-300">Vales: -${formatBRL(totalValesWeek)} • Líq. A: ${formatBRL(netCashAfterOutflows)}</span>
+            <span class="block text-[10px] text-neutral-400">Dinheiro líq. (A): ${formatBRL(totalCashOnly)} • ${weekSessions.length} clientes</span>
+            <span class="block text-[10px] text-amber-300">Bruto A: ${formatBRL(totalCashGross)} • Desc. vales/desp.: -${formatBRL(Math.min(totalCashGross, weekCashOutflows))}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Cartão (c/ Caixinha)</span>
@@ -3084,7 +3113,7 @@
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Bruto Total Cobrado</span>
             <strong class="text-base text-white">${formatBRL(totalGrossCharged)}</strong>
-            <span class="block text-[10px] text-emerald-300">Caixinhas (100% equ.): ${formatBRL(totalTipsAll)}</span>
+            <span class="block text-[10px] text-emerald-300">Caixinhas (100% equ.): ${formatBRL(totalTipsAll)} • Vales: ${formatBRL(totalValesWeek)}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Despesas, Reembolsos & Vales</span>
