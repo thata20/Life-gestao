@@ -853,6 +853,15 @@
       { name: "Verenah (Avulsa)", type: "avulsa", unit: "Botafogo", pin: "0000" }
     ];
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function isAdminRole(role) {
       return role === "manager" || role === "owner";
     }
@@ -984,11 +993,6 @@
       return code === "A";
     }
 
-    // REGRA OFICIAL:
-    // - base = valor da massagem na tabela dinheiro (ex: Relaxante = 220, Mútua 4 Mãos = 720)
-    // - Dinheiro (A): cobra o próprio base (cardFee = 0). Cartão/Pix (C/D/P): cobra base + 30 (cardFee = 30).
-    // - Individual (ou Voyeur com 1 terapeuta): 50% para terapeuta e 50% para casa (sobre o valor da massagem sem taxa).
-    // - 4 Mãos (com 2 terapeutas): dividido por 3 (base/3 para T1, base/3 para T2 e base/3 para casa).
     function computeSessionAmounts(basePrice, payment, mode, partner, tipInput, tip1Input, tip2Input) {
       const base = Math.max(0, Number(basePrice || 0));
       const hasPartner = Boolean(mode === "4maos" && partner);
@@ -1031,7 +1035,6 @@
       };
     }
 
-    // Valor da massagem do dia a dia (sem a taxa de R$ 30 do cartão/pix)
     function getSessionMassageValue(s) {
       const base = Number(s.basePrice || 0);
       if (base > 0) return base;
@@ -1170,7 +1173,7 @@
       const methodChargedSum = methodSessions.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
 
       const items = methodSessions.map((s, idx) => {
-        const therapistsLabel = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
+        const therapistsLabel = escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist);
         const massageVal = getSessionMassageValue(s);
         const chargedVal = getSessionTotalCharged(s);
         return `
@@ -1179,12 +1182,12 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">#${idx + 1}</span>
                 <span class="font-bold text-white">${therapistsLabel}</span>
-                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
+                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${escapeHtml(s.unit)}</span>` : ""}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
               </div>
               <p class="text-[11px] text-neutral-400">
-                ${formatDateWithWeekday(s.date)} às <span class="text-neutral-200">${s.time}</span> • <span class="text-neutral-200">${s.service}</span>
-                ${s.client ? `• ${s.client}` : ""}
+                ${formatDateWithWeekday(s.date)} às <span class="text-neutral-200">${escapeHtml(s.time)}</span> • <span class="text-neutral-200">${escapeHtml(s.service)}</span>
+                ${s.client ? `• ${escapeHtml(s.client)}` : ""}
               </p>
             </div>
             <div class="text-right shrink-0">
@@ -1229,7 +1232,7 @@
       const rowsHtml = sorted.map(([serviceName, stats]) => `
         <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs">
           <div>
-            <span class="font-medium text-white">${serviceName}</span>
+            <span class="font-medium text-white">${escapeHtml(serviceName)}</span>
             <span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">${stats.count}x</span>
           </div>
           <strong class="text-white">${formatBRL(stats.sum)}</strong>
@@ -1333,7 +1336,7 @@
       const unitStaff = staffList.filter(s => !s.unit || s.unit === unitForDropdown);
       const listToUse = unitStaff.length ? unitStaff : staffList;
 
-      const optionsHtml = listToUse.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+      const optionsHtml = listToUse.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
       document.getElementById("login-therapist-name").innerHTML = optionsHtml;
       document.getElementById("sess-therapist").innerHTML = optionsHtml;
       document.getElementById("sess-partner").innerHTML = `<option value="">Apenas 1 terapeuta (Voyeur)</option>` + optionsHtml;
@@ -1345,15 +1348,17 @@
         const badge = (s.type === 'gerente_isenta' || s.type === 'avulsa')
           ? `<span class="text-[10px] px-2 py-0.5 rounded bg-white text-black font-semibold">Isenta de Meta</span>`
           : `<span class="text-[10px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300">Meta 8 Clientes</span>`;
+        const safeName = escapeHtml(s.name);
+        const safePin = escapeHtml(currentPin);
         return `
           <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs gap-2">
             <div>
-              <span class="font-medium text-white">${s.name}</span>
+              <span class="font-medium text-white">${safeName}</span>
               <span class="ml-1.5">${badge}</span>
-              <span class="block text-[10px] text-neutral-400 mt-0.5">PIN de acesso: <strong class="text-white">${currentPin}</strong></span>
+              <span class="block text-[10px] text-neutral-400 mt-0.5">PIN de acesso: <strong class="text-white">${safePin}</strong></span>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="editStaffPin('${s.id}', '${s.name}', '${currentPin}')" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px]">PIN</button>
+              <button onclick="editStaffPin('${s.id}', '${safeName}', '${safePin}')" class="btn-secondary px-2.5 py-1 rounded-lg text-[11px]">PIN</button>
               <button onclick="removeStaff('${s.id}')" class="text-neutral-500 hover:text-red-400 text-xs px-1">✕</button>
             </div>
           </div>
@@ -2281,7 +2286,7 @@
 
     function renderExecutiveDashboard(week, weekSessions) {
       const isAllUnits = activeUnitFilter === "ALL";
-      const scopeLabel = isAllUnits ? "Todas as Unidades (Rede)" : `Unidade ${activeUnitFilter}`;
+      const scopeLabel = isAllUnits ? "Todas as Unidades (Rede)" : `Unidade ${escapeHtml(activeUnitFilter)}`;
 
       document.getElementById("exec-subtitle").innerText = isAllUnits
         ? "Consolidado das 10 unidades da rede"
@@ -2349,7 +2354,7 @@
               <div class="flex items-center justify-between text-xs">
                 <div>
                   <span class="text-neutral-500 mr-1.5">#${idx + 1}</span>
-                  <span class="font-bold text-white">${u.name}</span>
+                  <span class="font-bold text-white">${escapeHtml(u.name)}</span>
                   <span class="text-[11px] text-neutral-400 ml-1.5">(${u.count} clientes)</span>
                 </div>
                 <div class="text-right">
@@ -2413,7 +2418,7 @@
       weekSessions.forEach(s => {
         const key = `${s.date}_${s.time}_${s.room}`;
         if (seenSlots[key]) {
-          alerts.push(`Conflito de Sala: ${s.room} lançada duas vezes em ${formatDateWithWeekday(s.date)} às ${s.time}.`);
+          alerts.push(`Conflito de Sala: ${escapeHtml(s.room)} lançada duas vezes em ${formatDateWithWeekday(s.date)} às ${escapeHtml(s.time)}.`);
         }
         seenSlots[key] = true;
       });
@@ -2423,7 +2428,7 @@
         if (isStaffExemptForWeek(member, week.startStr)) return;
         const count = weekSessions.filter(s => s.therapist === member.name || s.partner === member.name).length;
         if (count >= 6 && count < 8) {
-          alerts.push(`Alerta de Meta: ${member.name} está com ${count}/8 atendimentos (faltam ${8 - count} para evitar taxa de R$ 110).`);
+          alerts.push(`Alerta de Meta: ${escapeHtml(member.name)} está com ${count}/8 atendimentos (faltam ${8 - count} para evitar taxa de R$ 110).`);
         }
       });
 
@@ -2553,7 +2558,7 @@
 
         const itemsHtml = daySessions.length
           ? daySessions.map((s, idx) => {
-              const displayName = s.partner ? `${s.therapist} + ${s.partner}` : s.therapist;
+              const displayName = escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist);
               const comms = getSessionCommissions(s);
               const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
               const massageVal = getSessionMassageValue(s);
@@ -2567,8 +2572,8 @@
               if (tipAmount > 0) {
                 if (s.partner) {
                   const parts = [];
-                  if (t1Tip > 0) parts.push(`${s.therapist}: ${formatBRL(t1Tip)}`);
-                  if (t2Tip > 0) parts.push(`${s.partner}: ${formatBRL(t2Tip)}`);
+                  if (t1Tip > 0) parts.push(`${escapeHtml(s.therapist)}: ${formatBRL(t1Tip)}`);
+                  if (t2Tip > 0) parts.push(`${escapeHtml(s.partner)}: ${formatBRL(t2Tip)}`);
                   tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha (${parts.join(" • ")})</span>`;
                 } else {
                   tipBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200">Caixinha ${formatBRL(tipAmount)}</span>`;
@@ -2593,14 +2598,14 @@
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 font-semibold">${idx + 1}ª massagem</span>
                       <span class="text-xs font-bold text-white">${displayName}</span>
-                      ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${s.unit}</span>` : ""}
-                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${s.room}</span>
-                      <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${s.payment}</span>
+                      ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${escapeHtml(s.unit)}</span>` : ""}
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(s.room)}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded border border-neutral-700 text-neutral-300">${escapeHtml(s.payment)}</span>
                       ${tipBadge}
                     </div>
                     <p class="text-xs text-neutral-400">
-                      <span class="text-neutral-200 font-medium">${s.time}</span> • <span class="text-neutral-200">${s.service}</span>
-                      ${s.client ? `• ${s.client}` : ""}
+                      <span class="text-neutral-200 font-medium">${escapeHtml(s.time)}</span> • <span class="text-neutral-200">${escapeHtml(s.service)}</span>
+                      ${s.client ? `• ${escapeHtml(s.client)}` : ""}
                     </p>
                   </div>
                   <div class="text-right shrink-0">
@@ -2668,12 +2673,12 @@
           <div class="glass-card rounded-xl p-3.5 flex items-center justify-between gap-3 ${isDone ? 'opacity-60' : ''}">
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-bold text-white">${b.time}</span>
-                <span class="text-xs font-medium text-neutral-200">${b.therapist}</span>
-                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${b.unit}</span>` : ""}
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${b.room}</span>
+                <span class="text-sm font-bold text-white">${escapeHtml(b.time)}</span>
+                <span class="text-xs font-medium text-neutral-200">${escapeHtml(b.therapist)}</span>
+                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-black font-semibold">${escapeHtml(b.unit)}</span>` : ""}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(b.room)}</span>
               </div>
-              <p class="text-xs text-neutral-400">${b.service} ${b.client ? `• Cliente: ${b.client}` : ""}</p>
+              <p class="text-xs text-neutral-400">${escapeHtml(b.service)} ${b.client ? `• Cliente: ${escapeHtml(b.client)}` : ""}</p>
             </div>
             <div class="flex items-center gap-2">
               ${isDone
@@ -2773,9 +2778,9 @@
           <div class="flex items-center justify-between bg-neutral-900/90 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px] gap-2 mt-1.5">
             <div>
               <span class="text-white font-semibold">Depósito: ${formatBRL(d.amount)}</span>
-              ${isAllUnits ? `<span class="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-white text-black font-semibold">${d.unit}</span>` : ""}
-              ${d.note ? `<span class="text-neutral-400"> • ${d.note}</span>` : ""}
-              ${d.createdBy ? `<span class="text-neutral-500"> (${d.createdBy})</span>` : ""}
+              ${isAllUnits ? `<span class="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-white text-black font-semibold">${escapeHtml(d.unit)}</span>` : ""}
+              ${d.note ? `<span class="text-neutral-400"> • ${escapeHtml(d.note)}</span>` : ""}
+              ${d.createdBy ? `<span class="text-neutral-500"> (${escapeHtml(d.createdBy)})</span>` : ""}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${d.receiptUrl
@@ -2899,12 +2904,15 @@
         if (reembolsoSum > 0) extraTags.push(`<span class="text-sky-300">+${formatBRL(reembolsoSum)} reembolso compras</span>`);
         if (valesSum > 0) extraTags.push(`<span class="text-amber-300">-${formatBRL(valesSum)} vale</span>`);
 
+        const safeMemberName = escapeHtml(member.name);
+        const safeUnitLabel = escapeHtml(unitLabel);
+
         return `
           <div class="bg-black border border-neutral-800 rounded-xl p-3 flex items-center justify-between text-xs gap-2">
             <div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <p class="font-bold text-white">${member.name}</p>
-                ${isAllUnits ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${unitLabel}</span>` : ""}
+                <p class="font-bold text-white">${safeMemberName}</p>
+                ${isAllUnits ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${safeUnitLabel}</span>` : ""}
               </div>
               <p class="text-[11px] text-neutral-400 mt-0.5">${statusLine}</p>
               ${extraTags.length ? `<p class="text-[10px] mt-0.5 flex gap-2 flex-wrap">${extraTags.join(" • ")}</p>` : ""}
@@ -2915,11 +2923,11 @@
                 <p class="text-sm font-bold text-white">${formatBRL(netPay)}</p>
               </div>
               ${(!permanentExempt && count > 0 && count < 8) ? `
-                <button onclick="toggleStaffWeekExemption('${member.id}', '${unitLabel}', '${member.name}')" class="btn-secondary px-2 py-1.5 rounded-lg text-[10px]" title="Isentar taxa de R$ 110 apenas nesta semana">
+                <button onclick="toggleStaffWeekExemption('${member.id}', '${safeUnitLabel}', '${safeMemberName}')" class="btn-secondary px-2 py-1.5 rounded-lg text-[10px]" title="Isentar taxa de R$ 110 apenas nesta semana">
                   ${weekExempt ? "Cobrar 110" : "Isentar"}
                 </button>
               ` : ""}
-              <button onclick="copyPayrollWhatsApp('${member.name}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${week.label}', '${unitLabel}', ${extraManagerPay})" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
+              <button onclick="copyPayrollWhatsApp('${safeMemberName}', ${count}, ${weekExempt}, ${grossComm}, ${totalTipsMember}, ${penalty}, ${valesSum}, ${reembolsoSum}, ${netPay}, '${escapeHtml(week.label)}', '${safeUnitLabel}', ${extraManagerPay})" class="btn-secondary px-2.5 py-1.5 rounded-lg text-[10px]">
                 Copiar
               </button>
             </div>
@@ -2970,7 +2978,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <strong class="text-white">${formatBRL(managerPrize)}</strong>
-                <button onclick="editWeekPrizeOverride('${activeUnitFilter}', '${week.startStr}', ${autoPrize}, ${hasCustomPrize ? overrideObj.customPrize : 'null'})" class="btn-secondary px-2 py-0.5 rounded text-[10px]">
+                <button onclick="editWeekPrizeOverride('${escapeHtml(activeUnitFilter)}', '${week.startStr}', ${autoPrize}, ${hasCustomPrize ? overrideObj.customPrize : 'null'})" class="btn-secondary px-2 py-0.5 rounded text-[10px]">
                   Ajustar
                 </button>
               </div>
@@ -2991,17 +2999,17 @@
         ? weekExpenses.map(e => {
             let badgeHtml = "";
             if (e.type === "vale") {
-              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200">Descontado de ${e.therapist}</span>`;
+              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200">Descontado de ${escapeHtml(e.therapist)}</span>`;
             } else if (e.type === "reembolso") {
-              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-200">Reembolsado p/ ${e.therapist}</span>`;
+              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-200">Reembolsado p/ ${escapeHtml(e.therapist)}</span>`;
             }
 
             return `
               <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs gap-2">
                 <div>
-                  <span>${e.desc}</span>
+                  <span>${escapeHtml(e.desc)}</span>
                   ${badgeHtml}
-                  <span class="text-neutral-500 ml-1">(${formatDateWithWeekday(e.date)}${isAllUnits ? ` • ${e.unit}` : ""})</span>
+                  <span class="text-neutral-500 ml-1">(${formatDateWithWeekday(e.date)}${isAllUnits ? ` • ${escapeHtml(e.unit)}` : ""})</span>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
                   ${e.receiptUrl ? `<button onclick="openReceiptViewer('${e.id}')" class="btn-secondary px-2 py-1 rounded text-[10px]">Ver Notinha</button>` : ""}
