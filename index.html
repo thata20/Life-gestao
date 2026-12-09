@@ -323,12 +323,12 @@
         <div id="finance-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
       </div>
 
-      <!-- DEPÓSITOS EM DINHEIRO POR DIA (SUBSTITUI A FOLHA DE PAPEL) -->
+      <!-- DEPÓSITOS EM DINHEIRO POR DIA -->
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2">
           <div>
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Depósitos em Dinheiro (A) por Dia — Sem Papel</h3>
-            <p class="text-[10px] text-neutral-400 mt-0.5">Registre o depósito de cada dia com a foto do comprovante (substitui o grampo na folha)</p>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Registre o depósito de cada dia com a foto do comprovante</p>
           </div>
           <button onclick="openDepositModal()" class="btn-primary px-3 py-1.5 rounded-lg text-xs shrink-0">+ Registrar Depósito</button>
         </div>
@@ -567,7 +567,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Valor da Massagem (Dinheiro) (R$)</label>
-            <input type="number" id="sess-base-price" value="220" placeholder="220" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="sess-base-price" value="220" min="0" step="0.01" placeholder="220" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Pagamento</label>
@@ -582,17 +582,17 @@
 
         <div id="single-tip-box">
           <label class="block text-neutral-400 mb-1">Caixinha / Gorjeta (R$ — 100% Terapeuta)</label>
-          <input type="number" id="sess-tip" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+          <input type="number" id="sess-tip" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
         </div>
 
         <div id="dual-tip-box" class="hidden grid grid-cols-2 gap-2.5">
           <div>
             <label id="tip1-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 1 (R$)</label>
-            <input type="number" id="sess-tip1" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="sess-tip1" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label id="tip2-label" class="block text-neutral-400 mb-1 truncate">Caixinha Terapeuta 2 (R$)</label>
-            <input type="number" id="sess-tip2" value="0" min="0" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="sess-tip2" value="0" min="0" step="0.01" placeholder="0" oninput="updateSessionPreview()" class="w-full rounded-xl px-3 py-2.5" />
           </div>
         </div>
 
@@ -682,7 +682,7 @@
           <input type="text" id="book-client" placeholder="Ex: Carlos (21) 99999-0000" class="w-full rounded-xl px-3 py-2.5" />
         </div>
 
-        <button onclick="saveBooking()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
+        <button id="btn-save-booking" onclick="saveBooking()" class="w-full btn-primary py-3 rounded-xl uppercase tracking-wider font-semibold mt-2">
           Reservar Horário & Sala
         </button>
       </div>
@@ -720,7 +720,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-neutral-400 mb-1">Valor (R$)</label>
-            <input type="number" id="exp-amount" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="exp-amount" min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Data</label>
@@ -744,7 +744,7 @@
     </div>
   </div>
 
-  <!-- MODAL DEPÓSITO EM DINHEIRO DO DIA (SUBSTITUI FOLHA GRAMPEADA) -->
+  <!-- MODAL DEPÓSITO EM DINHEIRO DO DIA -->
   <div id="deposit-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
     <div class="glass-card-elevated w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
@@ -760,7 +760,7 @@
           </div>
           <div>
             <label class="block text-neutral-400 mb-1">Valor Depositado (R$)</label>
-            <input type="number" id="dep-amount" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
+            <input type="number" id="dep-amount" min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl px-3 py-2.5" />
           </div>
         </div>
 
@@ -770,7 +770,7 @@
         </div>
 
         <div>
-          <label class="block text-neutral-400 mb-1">Foto do Comprovante de Depósito (Substitui a folha)</label>
+          <label class="block text-neutral-400 mb-1">Foto do Comprovante de Depósito</label>
           <input type="file" id="dep-receipt-input" accept="image/*" capture="environment" onchange="handleDepositReceiptUpload(event)" class="w-full rounded-xl px-3 py-2 text-[11px]" />
           <div id="dep-receipt-preview-box" class="hidden mt-2 relative">
             <img id="dep-receipt-preview" src="" alt="Comprovante de Depósito" class="max-h-36 rounded-xl border border-neutral-700 object-contain mx-auto" />
@@ -822,6 +822,7 @@
 
     const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
     const WEEKDAYS_FULL = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+    const MAX_BASE64_CHARS = 750000;
 
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
@@ -860,6 +861,11 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function escapeCsvCell(value) {
+      const str = String(value ?? "").replace(/"/g, '""');
+      return `"${str}"`;
     }
 
     function isAdminRole(role) {
@@ -1260,7 +1266,7 @@
           document.getElementById("settings-owner-pin-input").value = appSettings.ownerPin || "9999";
           if (currentUser) syncSettingsPinInputs();
         } else {
-          setDoc(doc(db, "config", "geral"), appSettings);
+          setDoc(doc(db, "config", "geral"), appSettings).catch(() => {});
         }
       });
 
@@ -1291,7 +1297,7 @@
       onSnapshot(collection(db, "equipe"), async (snap) => {
         if (snap.empty) {
           for (const member of DEFAULT_STAFF) {
-            await addDoc(collection(db, "equipe"), member);
+            await addDoc(collection(db, "equipe"), member).catch(() => {});
           }
           return;
         }
@@ -1568,27 +1574,31 @@
       const docId = `${activeUnitFilter}_${week.startStr}`;
       const currentlyLocked = isWeekLocked(activeUnitFilter, week.startStr);
 
-      if (!currentlyLocked) {
-        if (!confirm(`Deseja encerrar e travar o ciclo ${week.label} (${activeUnitFilter})?\n\nAs terapeutas não poderão lançar nem alterar atendimentos dessa semana, mas a Gerência/Diretoria continuará podendo editar ou reabrir quando quiser.`)) {
-          return;
+      try {
+        if (!currentlyLocked) {
+          if (!confirm(`Deseja encerrar e travar o ciclo ${week.label} (${activeUnitFilter})?\n\nAs terapeutas não poderão lançar nem alterar atendimentos dessa semana, mas a Gerência/Diretoria continuará podendo editar ou reabrir quando quiser.`)) {
+            return;
+          }
+          await setDoc(doc(db, "semanas_fechadas", docId), {
+            unit: activeUnitFilter,
+            weekStart: week.startStr,
+            locked: true,
+            lockedAt: Date.now(),
+            lockedBy: currentUser.name
+          });
+        } else {
+          if (!confirm(`Reabrir o ciclo ${week.label} (${activeUnitFilter}) para novos lançamentos das terapeutas?`)) {
+            return;
+          }
+          await setDoc(doc(db, "semanas_fechadas", docId), {
+            unit: activeUnitFilter,
+            weekStart: week.startStr,
+            locked: false,
+            reopenedAt: Date.now()
+          });
         }
-        await setDoc(doc(db, "semanas_fechadas", docId), {
-          unit: activeUnitFilter,
-          weekStart: week.startStr,
-          locked: true,
-          lockedAt: Date.now(),
-          lockedBy: currentUser.name
-        });
-      } else {
-        if (!confirm(`Reabrir o ciclo ${week.label} (${activeUnitFilter}) para novos lançamentos das terapeutas?`)) {
-          return;
-        }
-        await setDoc(doc(db, "semanas_fechadas", docId), {
-          unit: activeUnitFilter,
-          weekStart: week.startStr,
-          locked: false,
-          reopenedAt: Date.now()
-        });
+      } catch (err) {
+        alert("Erro ao atualizar status da semana: " + (err?.message || err));
       }
     };
 
@@ -1598,14 +1608,18 @@
       const docId = `${unitName}_${week.startStr}_${staffId}`;
       const currentlyExempt = Boolean(weekExemptionsMap[docId]);
 
-      await setDoc(doc(db, "isencoes_semana", docId), {
-        unit: unitName,
-        weekStart: week.startStr,
-        staffId,
-        staffName,
-        exempt: !currentlyExempt,
-        updatedAt: Date.now()
-      });
+      try {
+        await setDoc(doc(db, "isencoes_semana", docId), {
+          unit: unitName,
+          weekStart: week.startStr,
+          staffId,
+          staffName,
+          exempt: !currentlyExempt,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        alert("Erro ao salvar isenção: " + (err?.message || err));
+      }
     };
 
     window.editWeekPrizeOverride = async (unitName, weekStartStr, autoPrize, currentOverride) => {
@@ -1619,23 +1633,28 @@
 
       const docId = `${unitName}_${weekStartStr}`;
       const trimmed = input.trim();
-      if (trimmed === "") {
-        await deleteDoc(doc(db, "premios_semana", docId));
-        return;
-      }
 
-      const parsed = Number(trimmed.replace(",", "."));
-      if (Number.isNaN(parsed) || parsed < 0) {
-        alert("Digite um valor válido em reais.");
-        return;
-      }
+      try {
+        if (trimmed === "") {
+          await deleteDoc(doc(db, "premios_semana", docId));
+          return;
+        }
 
-      await setDoc(doc(db, "premios_semana", docId), {
-        unit: unitName,
-        weekStart: weekStartStr,
-        customPrize: parsed,
-        updatedAt: Date.now()
-      });
+        const parsed = Number(trimmed.replace(",", "."));
+        if (Number.isNaN(parsed) || parsed < 0) {
+          alert("Digite um valor válido em reais.");
+          return;
+        }
+
+        await setDoc(doc(db, "premios_semana", docId), {
+          unit: unitName,
+          weekStart: weekStartStr,
+          customPrize: parsed,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        alert("Erro ao atualizar prêmio: " + (err?.message || err));
+      }
     };
 
     window.logout = () => {
@@ -1799,23 +1818,40 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const MAX_DIM = 850;
+          let maxDim = 800;
+          let quality = 0.62;
           let width = img.width;
           let height = img.height;
 
-          if (width > height && width > MAX_DIM) {
-            height *= MAX_DIM / width;
-            width = MAX_DIM;
-          } else if (height > MAX_DIM) {
-            width *= MAX_DIM / height;
-            height = MAX_DIM;
+          if (width > height && width > maxDim) {
+            height *= maxDim / width;
+            width = maxDim;
+          } else if (height > maxDim) {
+            width *= maxDim / height;
+            height = maxDim;
           }
 
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
-          callback(canvas.toDataURL("image/jpeg", 0.65));
+          let dataUrl = canvas.toDataURL("image/jpeg", quality);
+
+          if (dataUrl.length > MAX_BASE64_CHARS) {
+            maxDim = 600;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+          }
+
+          if (dataUrl.length > MAX_BASE64_CHARS) {
+            alert("A imagem ficou muito grande para salvar no banco. Tente tirar uma foto mais próxima ou sem zoom.");
+            return;
+          }
+
+          callback(dataUrl);
         };
         img.src = e.target.result;
       };
@@ -1882,6 +1918,8 @@
           createdAt: Date.now()
         });
         closeModal("deposit-modal");
+      } catch (err) {
+        alert("Erro ao salvar depósito: " + (err?.message || err));
       } finally {
         btn.disabled = false;
         btn.innerText = "Salvar Depósito & Comprovante";
@@ -1890,7 +1928,7 @@
 
     window.deleteDeposit = async (id) => {
       if (confirm("Remover este registro de depósito?")) {
-        await deleteDoc(doc(db, "depositos", id));
+        await deleteDoc(doc(db, "depositos", id)).catch(err => alert("Erro ao excluir: " + (err?.message || err)));
       }
     };
 
@@ -2026,26 +2064,34 @@
         payment, client
       };
 
-      if (editId) {
-        await updateDoc(doc(db, "atendimentos", editId), {
-          ...payload,
-          updatedAt: Date.now(),
-          updatedBy: currentUser.name
-        });
-      } else {
-        await addDoc(collection(db, "atendimentos"), {
-          ...payload,
-          unit: targetUnit,
-          createdAt: Date.now()
-        });
-      }
+      const btn = document.getElementById("btn-save-session");
+      btn.disabled = true;
 
-      closeModal("session-modal");
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "atendimentos", editId), {
+            ...payload,
+            updatedAt: Date.now(),
+            updatedBy: currentUser.name
+          });
+        } else {
+          await addDoc(collection(db, "atendimentos"), {
+            ...payload,
+            unit: targetUnit,
+            createdAt: Date.now()
+          });
+        }
+        closeModal("session-modal");
+      } catch (err) {
+        alert("Erro ao salvar atendimento: " + (err?.message || err));
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     window.deleteSession = async (id) => {
       if (confirm("Deseja realmente excluir este lançamento?")) {
-        await deleteDoc(doc(db, "atendimentos", id));
+        await deleteDoc(doc(db, "atendimentos", id)).catch(err => alert("Erro ao excluir: " + (err?.message || err)));
       }
     };
 
@@ -2058,6 +2104,10 @@
       const client = document.getElementById("book-client").value.trim();
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
 
+      if (!date || !time || !therapist) {
+        return alert("Preencha data, horário e terapeuta.");
+      }
+
       const conflict = bookingsList.find(b =>
         b.unit === targetUnit && b.date === date && b.time === time && b.status !== "cancelado" &&
         (b.room === room || b.therapist === therapist)
@@ -2068,32 +2118,45 @@
         return;
       }
 
-      await addDoc(collection(db, "agendamentos"), {
-        unit: targetUnit,
-        date, time, therapist, room, service, client,
-        status: "agendado",
-        createdAt: Date.now()
-      });
+      const btn = document.getElementById("btn-save-booking");
+      btn.disabled = true;
 
-      closeModal("booking-modal");
+      try {
+        await addDoc(collection(db, "agendamentos"), {
+          unit: targetUnit,
+          date, time, therapist, room, service, client,
+          status: "agendado",
+          createdAt: Date.now()
+        });
+        closeModal("booking-modal");
+      } catch (err) {
+        alert("Erro ao salvar agendamento: " + (err?.message || err));
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     window.convertBookingToSession = async (bookingId) => {
       const b = bookingsList.find(x => x.id === bookingId);
       if (!b) return;
-      await updateDoc(doc(db, "agendamentos", bookingId), { status: "concluido" });
-      openSessionModal({
-        date: b.date,
-        time: b.time,
-        therapist: b.therapist,
-        room: b.room,
-        client: b.client
-      });
+      try {
+        await updateDoc(doc(db, "agendamentos", bookingId), { status: "concluido" });
+        openSessionModal({
+          date: b.date,
+          time: b.time,
+          therapist: b.therapist,
+          room: b.room,
+          client: b.client
+        });
+      } catch (err) {
+        alert("Erro ao converter agendamento: " + (err?.message || err));
+      }
     };
 
     window.cancelBooking = async (bookingId) => {
       if (confirm("Cancelar este agendamento?")) {
-        await updateDoc(doc(db, "agendamentos", bookingId), { status: "cancelado" });
+        await updateDoc(doc(db, "agendamentos", bookingId), { status: "cancelado" })
+          .catch(err => alert("Erro ao cancelar: " + (err?.message || err)));
       }
     };
 
@@ -2110,6 +2173,7 @@
       const date = document.getElementById("exp-date").value;
       const targetUnit = activeUnitFilter === "ALL" ? "Botafogo" : activeUnitFilter;
 
+      if (!date) return alert("Selecione a data.");
       if (amount <= 0) return alert("Informe um valor válido.");
       if (type !== "vale" && !rawDesc) return alert("Informe a descrição da despesa.");
 
@@ -2136,6 +2200,8 @@
           createdAt: Date.now()
         });
         closeModal("expense-modal");
+      } catch (err) {
+        alert("Erro ao salvar lançamento: " + (err?.message || err));
       } finally {
         btn.disabled = false;
         btn.innerText = "Confirmar Lançamento";
@@ -2143,15 +2209,21 @@
     };
 
     window.deleteExpense = async (id) => {
-      if (confirm("Remover lançamento?")) await deleteDoc(doc(db, "despesas", id));
+      if (confirm("Remover lançamento?")) {
+        await deleteDoc(doc(db, "despesas", id)).catch(err => alert("Erro ao excluir: " + (err?.message || err)));
+      }
     };
 
     window.updatePinnedNotice = async () => {
       const text = document.getElementById("msg-input").value.trim();
       if (!text) return alert("Digite o comunicado no campo acima antes de fixar.");
-      await setDoc(doc(db, "config", "geral"), { ...appSettings, pinnedNotice: text });
-      document.getElementById("msg-input").value = "";
-      alert("Comunicado fixado no topo para toda a equipe!");
+      try {
+        await setDoc(doc(db, "config", "geral"), { ...appSettings, pinnedNotice: text });
+        document.getElementById("msg-input").value = "";
+        alert("Comunicado fixado no topo para toda a equipe!");
+      } catch (err) {
+        alert("Erro ao atualizar comunicado: " + (err?.message || err));
+      }
     };
 
     window.addStaffMember = async () => {
@@ -2163,9 +2235,13 @@
       if (!name) return alert("Digite o nome da terapeuta.");
       if (pin.length < 4) return alert("O PIN deve ter pelo menos 4 dígitos.");
 
-      await addDoc(collection(db, "equipe"), { name, type, pin, unit: targetUnit });
-      document.getElementById("new-staff-name").value = "";
-      document.getElementById("new-staff-pin").value = "";
+      try {
+        await addDoc(collection(db, "equipe"), { name, type, pin, unit: targetUnit });
+        document.getElementById("new-staff-name").value = "";
+        document.getElementById("new-staff-pin").value = "";
+      } catch (err) {
+        alert("Erro ao adicionar integrante: " + (err?.message || err));
+      }
     };
 
     window.editStaffPin = async (id, name, currentPin) => {
@@ -2173,12 +2249,18 @@
       if (newPin === null) return;
       const cleanPin = newPin.trim();
       if (cleanPin.length < 4) return alert("O PIN deve ter pelo menos 4 dígitos.");
-      await updateDoc(doc(db, "equipe", id), { pin: cleanPin });
-      alert(`PIN de ${name} atualizado para ${cleanPin}!`);
+      try {
+        await updateDoc(doc(db, "equipe", id), { pin: cleanPin });
+        alert(`PIN de ${name} atualizado para ${cleanPin}!`);
+      } catch (err) {
+        alert("Erro ao atualizar PIN: " + (err?.message || err));
+      }
     };
 
     window.removeStaff = async (id) => {
-      if (confirm("Remover integrante da equipe?")) await deleteDoc(doc(db, "equipe", id));
+      if (confirm("Remover integrante da equipe?")) {
+        await deleteDoc(doc(db, "equipe", id)).catch(err => alert("Erro ao remover: " + (err?.message || err)));
+      }
     };
 
     window.saveNewUnitPin = async () => {
@@ -2190,16 +2272,24 @@
       const payload = { ...appSettings, unitPins: updatedUnitPins };
       if (targetUnit === "Botafogo") payload.pin = newPin;
 
-      await setDoc(doc(db, "config", "geral"), payload);
-      alert(`PIN da Gerência de ${targetUnit} atualizado para ${newPin}!`);
+      try {
+        await setDoc(doc(db, "config", "geral"), payload);
+        alert(`PIN da Gerência de ${targetUnit} atualizado para ${newPin}!`);
+      } catch (err) {
+        alert("Erro ao salvar PIN da unidade: " + (err?.message || err));
+      }
     };
 
     window.saveNewOwnerPin = async () => {
       if (currentUser.role !== "owner") return;
       const newOwnerPin = document.getElementById("settings-owner-pin-input").value.trim();
       if (newOwnerPin.length < 4) return alert("O PIN Master deve ter pelo menos 4 dígitos.");
-      await setDoc(doc(db, "config", "geral"), { ...appSettings, ownerPin: newOwnerPin });
-      alert(`PIN Master da Diretoria atualizado para ${newOwnerPin}!`);
+      try {
+        await setDoc(doc(db, "config", "geral"), { ...appSettings, ownerPin: newOwnerPin });
+        alert(`PIN Master da Diretoria atualizado para ${newOwnerPin}!`);
+      } catch (err) {
+        alert("Erro ao salvar PIN Master: " + (err?.message || err));
+      }
     };
 
     window.copyPayrollWhatsApp = (name, count, isExempt, grossComm, totalTips, penalty, valesSum, reembolsoSum, netPay, weekLabel, unitName, managerExtra = 0) => {
@@ -3025,22 +3115,43 @@
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const rows = [["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Pagamento", "Valor Massagem (Sem Taxa)", "Taxa Cartao/Pix", "Caixinha T1", "Caixinha T2", "Total Cobrado", "Parte Casa"]];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Valor Massagem (Sem Taxa)", "Taxa Cartao/Pix", "Caixinha T1", "Caixinha T2", "Total Cobrado", "Parte Casa"];
+      const rows = [headers.map(escapeCsvCell).join(";")];
+
       sortSessionsChronologically(
         sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)
       ).forEach(s => {
         const massageVal = getSessionMassageValue(s);
         const fee = getSessionCardFee(s);
-        rows.push([s.date, s.time, s.unit, s.therapist, s.partner || "", s.room, s.service, s.payment, massageVal, fee, s.tip1 ?? s.tip ?? 0, s.tip2 ?? 0, getSessionTotalCharged(s), getSessionHouseShare(s)]);
+        const line = [
+          s.date,
+          s.time,
+          s.unit,
+          s.therapist,
+          s.partner || "",
+          s.room,
+          s.service,
+          s.client || "",
+          s.payment,
+          massageVal.toFixed(2).replace(".", ","),
+          fee.toFixed(2).replace(".", ","),
+          Number(s.tip1 ?? s.tip ?? 0).toFixed(2).replace(".", ","),
+          Number(s.tip2 ?? 0).toFixed(2).replace(".", ","),
+          getSessionTotalCharged(s).toFixed(2).replace(".", ","),
+          getSessionHouseShare(s).toFixed(2).replace(".", ",")
+        ];
+        rows.push(line.map(escapeCsvCell).join(";"));
       });
-      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(";")).join("\n");
-      const encodedUri = encodeURI(csvContent);
+
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
+      link.setAttribute("href", url);
       link.setAttribute("download", `Life_Fechamento_${activeUnitFilter}_${week.startStr}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     document.getElementById("login-unit").addEventListener("change", populateStaffDropdowns);
