@@ -3072,11 +3072,8 @@
         const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
         totalPenaltiesCollected += penalty;
 
-        // Repasse líquido apenas das massagens/caixinhas/reembolsos/meta/vales (sem gerência/prêmio)
-        const therapistOnlyNetPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum);
-        girlsNetPayTotal += therapistOnlyNetPay;
-
-        const netPay = Math.max(0, therapistOnlyNetPay + extraManagerPay);
+        const netPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum + extraManagerPay);
+        girlsNetPayTotal += netPay;
 
         let statusLine = "";
         if (count === 0) {
