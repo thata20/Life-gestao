@@ -345,7 +345,7 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe</h3>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Comissão Bruta)</h3>
           <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Gerência + Prêmio</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
@@ -872,6 +872,7 @@
       return role === "manager" || role === "owner";
     }
 
+    // Regra progressiva do prêmio: R$ 100 em R$ 7.000 + R$ 50 a cada R$ 1.000 extras
     function calculateWeeklyPrize(totalWeek) {
       const amount = Number(totalWeek || 0);
       if (amount < 7000) return 0;
@@ -1674,7 +1675,7 @@
       if (!isAdminRole(currentUser.role)) return;
       const startValue = (currentOverride !== null && currentOverride !== undefined) ? String(currentOverride) : "";
       const input = prompt(
-        `Valor do Prêmio da semana (base calculada: ${formatBRL(autoPrize)}).\nDigite um valor personalizado (ex: 600) ou deixe vazio para usar a regra automática:`,
+        `Prêmio pela regra da semana: ${formatBRL(autoPrize)} (R$ 100 em R$ 7.000 + R$ 50 a cada R$ 1.000).\nDigite um valor para ajustar manualmente ou deixe vazio para usar a regra automática:`,
         startValue
       );
       if (input === null) return;
@@ -2851,9 +2852,7 @@
         (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr
       );
 
-      // Total Bruto = apenas o valor das massagens (sem caixinha e sem os R$ 30)
       const weekBrutoMassages = sumSessionsWithoutFee(weekSessions);
-      // Total Líquido = massagem + caixinha (sem os R$ 30)
       const weekLiquidTotal = sumSessionsLiquidWithoutFee(weekSessions);
 
       const totalCashGross = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
@@ -2864,10 +2863,8 @@
       const totalCardPixExtras = weekSessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
       const totalTipsAll = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
-      // Subtotal da clínica nas massagens
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
 
-      // Despesas da clínica (tipo "casa") que descontam diretamente do total da clínica
       const clinicExpensesTotal = weekExpenses
         .filter(e => e.type === "casa")
         .reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -3100,7 +3097,6 @@
 
       document.getElementById("team-payroll-list").innerHTML = payrollHtml || `<p class="text-xs text-neutral-500">Nenhuma terapeuta cadastrada.</p>`;
 
-      // Subtotal + Casa (multas meta) - Gerência - Prêmio - Despesas da clínica
       const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - managerTotalBonus - clinicExpensesTotal;
 
       document.getElementById("finance-summary-card").innerHTML = `
@@ -3143,7 +3139,7 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <div>
-                <span class="text-neutral-400">Prêmio da Semana (R$ 7k = R$ 100 • +R$ 1k = +R$ 50):</span>
+                <span class="text-neutral-400">Prêmio (R$ 7k = R$ 100 • +R$ 1k = +R$ 50):</span>
                 ${hasCustomPrize ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200">Ajustado</span>` : ""}
               </div>
               <div class="flex items-center gap-2 shrink-0">
