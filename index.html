@@ -366,8 +366,8 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Pagamento Bruto)</h3>
-          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Gerência + Prêmio</span>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Pagamento Líquido)</h3>
+          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Vales</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
@@ -893,7 +893,6 @@
       return role === "manager" || role === "owner";
     }
 
-    // Regra progressiva do prêmio: R$ 100 em R$ 7.000 + R$ 50 a cada R$ 1.000 extras
     function calculateWeeklyPrize(totalWeek) {
       const amount = Number(totalWeek || 0);
       if (amount < 7000) return 0;
@@ -1095,7 +1094,6 @@
       return list.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
     }
 
-    // Despesas da clínica incluem 'casa' e 'reembolso' (pago do bolso pela gerência/equipe para a clínica)
     function getClinicExpensesTotal(weekExpenses) {
       return (weekExpenses || [])
         .filter(e => e.type === "casa" || e.type === "reembolso")
@@ -1139,6 +1137,24 @@
     function getSessionHouseShare(s) {
       const massageVal = getSessionMassageValue(s);
       return s.partner ? (massageVal / 3) : (massageVal * 0.5);
+    }
+
+    // Pagamento Líquido das meninas: soma das comissões das massagens + caixinhas + reembolsos - vales
+    function getGirlsNetPayment(weekSessions, weekExpenses) {
+      const therapistMassagesAndTips = (weekSessions || []).reduce((acc, s) => {
+        const comms = getSessionCommissions(s);
+        return acc + comms.comm1 + comms.comm2;
+      }, 0);
+
+      const reembolsosSum = (weekExpenses || [])
+        .filter(e => e.type === "reembolso")
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      const valesSum = (weekExpenses || [])
+        .filter(e => e.type === "vale")
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      return Math.max(0, therapistMassagesAndTips + reembolsosSum - valesSum);
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
@@ -2893,6 +2909,7 @@
 
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const girlsGrossPay = Math.max(0, weekBrutoMassages - totalHouseFromSessions);
+      const girlsNetPayTotal = getGirlsNetPayment(weekSessions, weekExpenses);
 
       const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -3159,7 +3176,7 @@
                 <strong class="sheet-val text-white">${formatBRL(weekBrutoMassages)}</strong>
               </div>
               <div class="sheet-row">
-                <span class="text-neutral-300">(−) Pagamento Bruto <span class="text-[10px] text-neutral-400">(meninas)</span></span>
+                <span class="text-neutral-300">(−) Pagamento Bruto <span class="text-[10px] text-neutral-400">(massagens)</span></span>
                 <strong class="sheet-val text-neutral-200">- ${formatBRL(girlsGrossPay)}</strong>
               </div>
               <div class="sheet-row bg-neutral-900/50">
@@ -3215,8 +3232,8 @@
                   <strong class="sheet-val text-white">${formatBRL(depositsPlusCardPix)}</strong>
                 </div>
                 <div class="sheet-row">
-                  <span class="text-neutral-300">(−) PGTO. LÍQUIDO</span>
-                  <strong class="sheet-val text-neutral-300">- ${formatBRL(girlsGrossPay)}</strong>
+                  <span class="text-neutral-300">(−) PGTO. LÍQUIDO <span class="text-[10px] text-neutral-400">(comissões+caixinha-vales)</span></span>
+                  <strong class="sheet-val text-neutral-300">- ${formatBRL(girlsNetPayTotal)}</strong>
                 </div>
               </div>
               <div class="sheet-row bg-neutral-900 border-t border-white/25">
