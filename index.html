@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-- { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     .font-brand { font-family: 'Cormorant Garamond', Georgia, serif; }
     body { background-color: #050505; color: #FFFFFF; }
     .glass-card { background: #111111; border: 1px solid #262626; }
@@ -204,7 +204,7 @@
       <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Desempenho por Unidade (10 Clínicas)</h3>
-          <span class="text-[10px] text-neutral-400">Valor Massagens • Bruto c/ Taxa & Clientes</span>
+          <span class="text-[10px] text-neutral-400">Valor s/ Taxa • Bruto c/ Taxa & Clientes</span>
         </div>
         <div id="exec-units-bars" class="space-y-3"></div>
       </div>
@@ -231,7 +231,7 @@
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
             <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
-            <span class="text-[10px] text-neutral-400">Valor das massagens (sem taxa) & Total cobrado</span>
+            <span class="text-[10px] text-neutral-400">Massagem + Caixinha (s/ taxa de R$ 30)</span>
           </div>
           <div id="exec-payment-breakdown" class="space-y-2"></div>
         </div>
@@ -250,7 +250,7 @@
       <div id="exec-method-tab-panel" class="hidden glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold" id="exec-method-tab-title">Lançamentos</h3>
-          <span class="text-[10px] text-neutral-400">Valor por lançamento</span>
+          <span class="text-[10px] text-neutral-400">Massagem + Caixinha (s/ taxa)</span>
         </div>
         <div id="exec-method-tab-list" class="space-y-2"></div>
       </div>
@@ -261,7 +261,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold tracking-wide">Atendimentos do Ciclo</h2>
-          <p class="text-xs text-neutral-400" id="sessions-subtitle">Valor das massagens do dia a dia • Sex a Qui</p>
+          <p class="text-xs text-neutral-400" id="sessions-subtitle">Massagem + caixinha (sem taxa de R$ 30) • Sex a Qui</p>
         </div>
         <button id="btn-new-session" onclick="openSessionModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider">
           + Novo Atendimento
@@ -300,7 +300,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold tracking-wide">Fechamento Semanal & Caixa Final</h2>
-          <p class="text-xs text-neutral-400">Semana (massagens), Cartão/Pix (sem taxa e c/ taxa), Depósitos, Vales e Saldo</p>
+          <p class="text-xs text-neutral-400">Massagens + caixinhas sem a taxa de R$ 30, depósitos, vales e saldo</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-toggle-week-lock" onclick="toggleWeekLock()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">
@@ -317,7 +317,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Caixa Final por Forma de Pagamento</h3>
-          <span class="text-[10px] text-neutral-400">Sem taxa vs. Total cobrado • Clique p/ abrir</span>
+          <span class="text-[10px] text-neutral-400">c/ caixinha (s/ R$ 30 taxa) • Clique p/ abrir</span>
         </div>
         <div id="finance-payment-breakdown" class="space-y-2"></div>
         <div id="finance-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
@@ -1041,15 +1041,29 @@
       };
     }
 
+    function getSessionTipValue(s) {
+      if (s.tip !== undefined && s.tip !== null && s.tip !== "") {
+        const directTip = Number(s.tip);
+        if (!Number.isNaN(directTip) && directTip > 0) return directTip;
+      }
+      const dualSum = Number(s.tip1 || 0) + Number(s.tip2 || 0);
+      return dualSum > 0 ? dualSum : 0;
+    }
+
     function getSessionMassageValue(s) {
       const explicitBase = Number(s.basePrice);
       if (!Number.isNaN(explicitBase) && explicitBase > 0) {
         return explicitBase;
       }
       const charged = Number(s.totalCharged || 0);
-      const tip = Number(s.tip ?? ((Number(s.tip1 || 0) + Number(s.tip2 || 0)) || 0));
+      const tip = getSessionTipValue(s);
       const fee = isCashPayment(s.payment) ? 0 : (typeof s.cardFee === "number" ? s.cardFee : 30);
       return Math.max(0, charged - tip - fee);
+    }
+
+    // Valor sem taxa = Massagem + Caixinha (a única coisa que não entra são os R$ 30 de taxa)
+    function getSessionValueWithoutFee(s) {
+      return getSessionMassageValue(s) + getSessionTipValue(s);
     }
 
     function getWeekCashOutflows(weekExpenses) {
@@ -1064,10 +1078,7 @@
     }
 
     function getSessionTotalCharged(s) {
-      const massageVal = getSessionMassageValue(s);
-      const fee = getSessionCardFee(s);
-      const tip = Number(s.tip || 0);
-      return massageVal + fee + tip;
+      return getSessionValueWithoutFee(s) + getSessionCardFee(s);
     }
 
     function getSessionCommissions(s) {
@@ -1087,8 +1098,8 @@
       return s.partner ? (massageVal / 3) + fee : (massageVal * 0.5) + fee;
     }
 
-    function sumSessionsMassageValue(list) {
-      return list.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+    function sumSessionsWithoutFee(list) {
+      return list.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
@@ -1105,7 +1116,7 @@
         { code: "P", label: "P — Pix", shortName: "Pix" }
       ];
 
-      let grandMassageSum = 0;
+      let grandNoFeeSum = 0;
       let grandFees = 0;
       let grandTips = 0;
       let grandCharged = 0;
@@ -1113,12 +1124,12 @@
       const rowsHtml = methods.map(m => {
         const filtered = sessions.filter(s => s.payment === m.code);
         const count = filtered.length;
-        const massageSum = filtered.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+        const noFeeSum = filtered.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
         const feeSum = filtered.reduce((acc, s) => acc + getSessionCardFee(s), 0);
-        const tipSum = filtered.reduce((acc, s) => acc + Number(s.tip || 0), 0);
+        const tipSum = filtered.reduce((acc, s) => acc + getSessionTipValue(s), 0);
         const chargedSum = filtered.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
 
-        grandMassageSum += massageSum;
+        grandNoFeeSum += noFeeSum;
         grandFees += feeSum;
         grandTips += tipSum;
         grandCharged += chargedSum;
@@ -1127,10 +1138,10 @@
         const isExpanded = isExpandable && activeExpandedCode === m.code;
 
         const subDetails = [];
+        if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
         if (m.code !== "A" && count > 0) {
-          subDetails.push(`Total c/ taxa (+${formatBRL(feeSum)}): ${formatBRL(chargedSum)}`);
+          subDetails.push(`Sem taxa de ${formatBRL(feeSum)} (Cobrado c/ taxa: ${formatBRL(chargedSum)})`);
         }
-        if (tipSum > 0) subDetails.push(`Caixinhas: ${formatBRL(tipSum)}`);
         if (isExpandable) subDetails.push(`Clique p/ listar (${count})`);
 
         const rowAttrs = isExpandable
@@ -1146,8 +1157,8 @@
             </div>
             <div class="text-right flex items-center gap-2">
               <div>
-                <strong class="text-sm text-white">${formatBRL(massageSum)}</strong>
-                <span class="block text-[10px] text-neutral-400">${m.code === "A" ? "Espécie" : "Sem taxa"}</span>
+                <strong class="text-sm text-white">${formatBRL(noFeeSum)}</strong>
+                <span class="block text-[10px] text-neutral-400">${m.code === "A" ? "Espécie + caixinha" : "c/ caixinha, s/ taxa"}</span>
               </div>
               ${isExpandable ? `<span class="text-xs text-neutral-300">${isExpanded ? "▲" : "▼"}</span>` : ""}
             </div>
@@ -1159,12 +1170,12 @@
         ${rowsHtml}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
           <div>
-            <span class="font-bold uppercase tracking-wider text-white">Soma Semana (Massagens)</span>
+            <span class="font-bold uppercase tracking-wider text-white">Soma Semana (Massagens + Caixinhas s/ Taxa)</span>
             <span class="block text-[10px] text-neutral-400">
-              Bruto c/ taxas${grandTips > 0 ? " e caixinhas" : ""}: ${formatBRL(grandCharged)} (Taxas: +${formatBRL(grandFees)})
+              Caixinhas incluídas: ${formatBRL(grandTips)} • Taxas fora: -${formatBRL(grandFees)} • Cobrado total: ${formatBRL(grandCharged)}
             </span>
           </div>
-          <strong class="text-base text-white">${formatBRL(grandMassageSum)}</strong>
+          <strong class="text-base text-white">${formatBRL(grandNoFeeSum)}</strong>
         </div>
       `;
     }
@@ -1183,13 +1194,21 @@
         return `<p class="text-xs text-neutral-500 py-2">Nenhum lançamento em ${label.toLowerCase()} neste ciclo.</p>`;
       }
 
-      const methodMassageSum = methodSessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+      const methodNoFeeSum = methodSessions.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const methodTipsSum = methodSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
       const methodChargedSum = methodSessions.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
 
       const items = methodSessions.map((s, idx) => {
         const therapistsLabel = escapeHtml(s.partner ? `${s.therapist} + ${s.partner}` : s.therapist);
         const massageVal = getSessionMassageValue(s);
+        const tipVal = getSessionTipValue(s);
+        const valueWithoutFee = getSessionValueWithoutFee(s);
         const chargedVal = getSessionTotalCharged(s);
+
+        const detailParts = [];
+        if (tipVal > 0) detailParts.push(`Massagem ${formatBRL(massageVal)} + Caixinha ${formatBRL(tipVal)}`);
+        if (code !== "A") detailParts.push(`Cobrado c/ taxa: ${formatBRL(chargedVal)}`);
+
         return `
           <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
             <div class="space-y-0.5">
@@ -1205,8 +1224,8 @@
               </p>
             </div>
             <div class="text-right shrink-0">
-              <strong class="text-sm text-white">${formatBRL(massageVal)}</strong>
-              ${code !== "A" ? `<span class="block text-[10px] text-neutral-400">Cobrado: ${formatBRL(chargedVal)}</span>` : ""}
+              <strong class="text-sm text-white">${formatBRL(valueWithoutFee)}</strong>
+              ${detailParts.length ? `<span class="block text-[10px] text-neutral-400">${detailParts.join(" • ")}</span>` : ""}
             </div>
           </div>
         `;
@@ -1216,10 +1235,10 @@
         <div class="space-y-2">${items}</div>
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-2">
           <div>
-            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Sem Taxa)</span>
-            <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "cliente" : "clientes"}${code !== "A" ? ` • Cobrado c/ taxa: ${formatBRL(methodChargedSum)}` : ""}</span>
+            <span class="font-bold uppercase tracking-wider text-white">Total ${label} (Massagem + Caixinha s/ Taxa)</span>
+            <span class="block text-[10px] text-neutral-400">${methodSessions.length} ${methodSessions.length === 1 ? "cliente" : "clientes"}${methodTipsSum > 0 ? ` • Caixinhas: ${formatBRL(methodTipsSum)}` : ""}${code !== "A" ? ` • Cobrado c/ taxa: ${formatBRL(methodChargedSum)}` : ""}</span>
           </div>
-          <strong class="text-base text-white">${formatBRL(methodMassageSum)}</strong>
+          <strong class="text-base text-white">${formatBRL(methodNoFeeSum)}</strong>
         </div>
       `;
     }
@@ -1234,10 +1253,10 @@
 
       sessions.forEach(s => {
         const key = s.service || "Outros";
-        const massageVal = getSessionMassageValue(s);
+        const noFeeVal = getSessionValueWithoutFee(s);
         if (!map[key]) map[key] = { count: 0, sum: 0 };
         map[key].count += 1;
-        map[key].sum += massageVal;
+        map[key].sum += noFeeVal;
         totalClients += 1;
       });
 
@@ -2394,15 +2413,15 @@
         (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.prevStartStr && s.date <= week.prevEndStr
       );
 
-      const weekMassageSum = sumSessionsMassageValue(weekSessions);
-      const prevMassageSum = sumSessionsMassageValue(prevSessions);
+      const weekNoFeeSum = sumSessionsWithoutFee(weekSessions);
+      const prevNoFeeSum = sumSessionsWithoutFee(prevSessions);
       const gross = weekSessions.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
       const houseNet = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const count = weekSessions.length;
 
       let growthBadge = `<span class="text-[10px] text-neutral-400">Sem base anterior</span>`;
-      if (prevMassageSum > 0) {
-        const diffPct = Math.round(((weekMassageSum - prevMassageSum) / prevMassageSum) * 100);
+      if (prevNoFeeSum > 0) {
+        const diffPct = Math.round(((weekNoFeeSum - prevNoFeeSum) / prevNoFeeSum) * 100);
         const sign = diffPct >= 0 ? "+" : "";
         const color = diffPct >= 0 ? "text-emerald-400" : "text-red-400";
         growthBadge = `<span class="text-[10px] ${color} font-semibold">${sign}${diffPct}% vs sem. passada</span>`;
@@ -2411,8 +2430,8 @@
       document.getElementById("exec-kpis-box").innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="glass-card-elevated rounded-xl p-3">
-            <p class="text-[10px] uppercase text-neutral-400">Semana (Massagens)</p>
-            <p class="text-base font-bold text-white mt-0.5">${formatBRL(weekMassageSum)}</p>
+            <p class="text-[10px] uppercase text-neutral-400">Semana (s/ Taxa)</p>
+            <p class="text-base font-bold text-white mt-0.5">${formatBRL(weekNoFeeSum)}</p>
             <div class="mt-0.5">${growthBadge}</div>
           </div>
           <div class="glass-card-elevated rounded-xl p-3">
@@ -2438,15 +2457,15 @@
         unitsCard.classList.remove("hidden");
         const unitStats = ALL_UNITS.map(uName => {
           const uSess = weekSessions.filter(s => s.unit === uName);
-          const uMassageSum = sumSessionsMassageValue(uSess);
+          const uNoFeeSum = sumSessionsWithoutFee(uSess);
           const uGross = uSess.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
-          return { name: uName, count: uSess.length, massageSum: uMassageSum, gross: uGross };
-        }).sort((a, b) => b.massageSum - a.massageSum || b.gross - a.gross);
+          return { name: uName, count: uSess.length, noFeeSum: uNoFeeSum, gross: uGross };
+        }).sort((a, b) => b.noFeeSum - a.noFeeSum || b.gross - a.gross);
 
-        const maxSum = Math.max(1, ...unitStats.map(u => u.massageSum));
+        const maxSum = Math.max(1, ...unitStats.map(u => u.noFeeSum));
 
         document.getElementById("exec-units-bars").innerHTML = unitStats.map((u, idx) => {
-          const pct = u.massageSum > 0 ? Math.max(4, Math.round((u.massageSum / maxSum) * 100)) : 0;
+          const pct = u.noFeeSum > 0 ? Math.max(4, Math.round((u.noFeeSum / maxSum) * 100)) : 0;
           return `
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs">
@@ -2456,7 +2475,7 @@
                   <span class="text-[11px] text-neutral-400 ml-1.5">(${u.count} clientes)</span>
                 </div>
                 <div class="text-right">
-                  <strong class="text-white">${formatBRL(u.massageSum)}</strong>
+                  <strong class="text-white">${formatBRL(u.noFeeSum)}</strong>
                   <span class="text-[10px] text-neutral-400 ml-1.5">Bruto: ${formatBRL(u.gross)}</span>
                 </div>
               </div>
@@ -2554,28 +2573,28 @@
       const kpiContainer = document.getElementById("kpi-container");
 
       if (isAdmin) {
-        const weekMassageTotal = sumSessionsMassageValue(weekSessions);
+        const weekNoFeeTotal = sumSessionsWithoutFee(weekSessions);
         const cardWithoutFeeTotal = weekSessions
           .filter(s => s.payment === "C" || s.payment === "D")
-          .reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
         const pixWithoutFeeTotal = weekSessions
           .filter(s => s.payment === "P")
-          .reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
         const cashReceived = weekSessions
           .filter(s => s.payment === "A")
-          .reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
 
         kpiContainer.innerHTML = `
           <div class="grid grid-cols-3 gap-2.5">
             <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Semana</p>
-              <p class="text-sm sm:text-base font-bold mt-0.5 text-white">${formatBRL(weekMassageTotal)}</p>
+              <p class="text-[10px] uppercase text-neutral-400">Semana (s/ Taxa)</p>
+              <p class="text-sm sm:text-base font-bold mt-0.5 text-white">${formatBRL(weekNoFeeTotal)}</p>
               <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro: ${formatBRL(cashReceived)}</p>
             </div>
             <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Cartão (Sem Taxa)</p>
+              <p class="text-[10px] uppercase text-neutral-400">Cartão (s/ Taxa)</p>
               <p class="text-sm sm:text-base font-bold mt-0.5 text-white">${formatBRL(cardWithoutFeeTotal)}</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5">${pixWithoutFeeTotal > 0 ? `Pix: ${formatBRL(pixWithoutFeeTotal)}` : "C + D sem R$ 30"}</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5">${pixWithoutFeeTotal > 0 ? `Pix: ${formatBRL(pixWithoutFeeTotal)}` : "c/ caixinha, s/ R$ 30"}</p>
             </div>
             <div class="glass-card rounded-xl p-3">
               <p class="text-[10px] uppercase text-neutral-400">Clientes</p>
@@ -2646,7 +2665,7 @@
       const weekDays = getWeekDaysList(week.startStr);
       const dayCardsHtml = weekDays.map(dayStr => {
         const daySessions = visibleSessions.filter(s => s.date === dayStr);
-        const dayMassageSum = sumSessionsMassageValue(daySessions);
+        const dayNoFeeSum = sumSessionsWithoutFee(daySessions);
         const dayChargedSum = daySessions.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
         const dayTherapistCommSum = daySessions.reduce((acc, s) => {
           const comms = getSessionCommissions(s);
@@ -2660,9 +2679,10 @@
               const comms = getSessionCommissions(s);
               const myComm = s.therapist === currentUser.name ? comms.comm1 : comms.comm2;
               const massageVal = getSessionMassageValue(s);
+              const tipAmount = getSessionTipValue(s);
+              const valueWithoutFee = getSessionValueWithoutFee(s);
               const chargedVal = getSessionTotalCharged(s);
-              const displayValue = isAdmin ? formatBRL(massageVal) : formatBRL(myComm);
-              const tipAmount = Number(s.tip || 0);
+              const displayValue = isAdmin ? formatBRL(valueWithoutFee) : formatBRL(myComm);
               const t1Tip = Number(s.tip1 ?? s.tip ?? 0);
               const t2Tip = Number(s.tip2 ?? 0);
 
@@ -2681,9 +2701,9 @@
               const subParts = [];
               if (isAdmin) {
                 subParts.push(getPaymentLabel(s.payment));
+                if (tipAmount > 0) subParts.push(`Massagem ${formatBRL(massageVal)} + ${formatBRL(tipAmount)} caixinha`);
                 if (s.partner) subParts.push(`÷3 (${formatBRL(massageVal / 3)} cada)`);
-                if (s.payment !== "A") subParts.push(`Cobrado: ${formatBRL(chargedVal)}`);
-                if (tipAmount > 0) subParts.push(`+${formatBRL(tipAmount)} caixinha`);
+                if (s.payment !== "A") subParts.push(`Cobrado c/ taxa: ${formatBRL(chargedVal)}`);
               } else {
                 subParts.push(`Massagem: ${formatBRL(massageVal)} (${s.partner ? "÷3" : "50%"})`);
                 const myTip = s.therapist === currentUser.name ? t1Tip : t2Tip;
@@ -2723,8 +2743,8 @@
 
         const dayHeaderRight = isAdmin
           ? `<div class="text-right">
-               <span class="text-xs font-bold text-white">Soma Dia: ${formatBRL(dayMassageSum)}</span>
-               ${dayChargedSum !== dayMassageSum ? `<span class="block text-[10px] text-neutral-400">Cobrado c/ taxa: ${formatBRL(dayChargedSum)}</span>` : ""}
+               <span class="text-xs font-bold text-white">Soma Dia (s/ Taxa): ${formatBRL(dayNoFeeSum)}</span>
+               ${dayChargedSum !== dayNoFeeSum ? `<span class="block text-[10px] text-neutral-400">Cobrado c/ taxa: ${formatBRL(dayChargedSum)}</span>` : ""}
              </div>`
           : `<span class="text-xs font-bold text-white">${formatBRL(dayTherapistCommSum)}</span>`;
 
@@ -2807,13 +2827,14 @@
         (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr
       );
 
-      const weekMassageTotal = sumSessionsMassageValue(weekSessions);
-      const totalCashOnly = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionMassageValue(s), 0);
-      const totalCardNoFee = weekSessions.filter(s => s.payment === "C" || s.payment === "D").reduce((acc, s) => acc + getSessionMassageValue(s), 0);
-      const totalPixNoFee = weekSessions.filter(s => s.payment === "P").reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+      const weekNoFeeTotal = sumSessionsWithoutFee(weekSessions);
+      const weekMassageOnlyTotal = weekSessions.reduce((acc, s) => acc + getSessionMassageValue(s), 0);
+      const totalCashOnly = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const totalCardNoFee = weekSessions.filter(s => s.payment === "C" || s.payment === "D").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const totalPixNoFee = weekSessions.filter(s => s.payment === "P").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
       const totalCardPixFees = weekSessions.reduce((acc, s) => acc + getSessionCardFee(s), 0);
       const totalGrossCharged = weekSessions.reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
-      const totalTipsAll = weekSessions.reduce((acc, s) => acc + Number(s.tip || 0), 0);
+      const totalTipsAll = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
       const weekCashOutflows = getWeekCashOutflows(weekExpenses);
@@ -2941,7 +2962,7 @@
       document.getElementById("finance-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
 
       const managerFixed = isAllUnits ? 0 : 200;
-      const autoPrize = calculateWeeklyPrize(weekMassageTotal);
+      const autoPrize = calculateWeeklyPrize(weekMassageOnlyTotal);
       const prizeDocId = `${activeUnitFilter}_${week.startStr}`;
       const overrideObj = (!isAllUnits && weekPrizeOverridesMap[prizeDocId]) ? weekPrizeOverridesMap[prizeDocId] : null;
       const hasCustomPrize = overrideObj && typeof overrideObj.customPrize === "number";
@@ -3049,15 +3070,15 @@
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Semana (Massagens)</span>
-            <strong class="text-base text-white">${formatBRL(weekMassageTotal)}</strong>
+            <span class="text-neutral-400 block">Semana (c/ Caixinha s/ Taxa)</span>
+            <strong class="text-base text-white">${formatBRL(weekNoFeeTotal)}</strong>
             <span class="block text-[10px] text-neutral-400">Dinheiro (A): ${formatBRL(totalCashOnly)} • ${weekSessions.length} clientes</span>
             <span class="block text-[10px] text-amber-300">Vales: -${formatBRL(totalValesWeek)} • Líq. A: ${formatBRL(netCashAfterOutflows)}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Cartão (Sem Taxa)</span>
+            <span class="text-neutral-400 block">Cartão (c/ Caixinha s/ Taxa)</span>
             <strong class="text-base text-white">${formatBRL(totalCardNoFee)}</strong>
-            <span class="block text-[10px] text-neutral-400">${totalPixNoFee > 0 ? `Pix s/ taxa: ${formatBRL(totalPixNoFee)} • ` : ""}Taxas: +${formatBRL(totalCardPixFees)}</span>
+            <span class="block text-[10px] text-neutral-400">${totalPixNoFee > 0 ? `Pix (c/ caixinha s/ taxa): ${formatBRL(totalPixNoFee)} • ` : ""}Taxas fora: -${formatBRL(totalCardPixFees)}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
             <span class="text-neutral-400 block">Bruto Total Cobrado</span>
@@ -3133,13 +3154,15 @@
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Valor Massagem (Sem Taxa)", "Taxa Cartao/Pix", "Caixinha T1", "Caixinha T2", "Total Cobrado", "Parte Casa"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Valor Massagem", "Caixinha", "Valor Sem Taxa (Massagem + Caixinha)", "Taxa Cartao/Pix", "Total Cobrado", "Parte Casa"];
       const rows = [headers.map(escapeCsvCell).join(";")];
 
       sortSessionsChronologically(
         sessionsList.filter(s => (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.startStr && s.date <= week.endStr)
       ).forEach(s => {
         const massageVal = getSessionMassageValue(s);
+        const tipVal = getSessionTipValue(s);
+        const noFeeVal = getSessionValueWithoutFee(s);
         const fee = getSessionCardFee(s);
         const line = [
           s.date,
@@ -3152,9 +3175,9 @@
           s.client || "",
           s.payment,
           massageVal.toFixed(2).replace(".", ","),
+          tipVal.toFixed(2).replace(".", ","),
+          noFeeVal.toFixed(2).replace(".", ","),
           fee.toFixed(2).replace(".", ","),
-          Number(s.tip1 ?? s.tip ?? 0).toFixed(2).replace(".", ","),
-          Number(s.tip2 ?? 0).toFixed(2).replace(".", ","),
           getSessionTotalCharged(s).toFixed(2).replace(".", ","),
           getSessionHouseShare(s).toFixed(2).replace(".", ",")
         ];
