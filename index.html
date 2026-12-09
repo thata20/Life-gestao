@@ -15,6 +15,27 @@
     body { background-color: #050505; color: #FFFFFF; }
     .glass-card { background: #111111; border: 1px solid #262626; }
     .glass-card-elevated { background: #171717; border: 1px solid #333333; }
+    .sheet-grid {
+      background: #0d0d0d;
+      border: 1px solid #2e2e2e;
+    }
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #1f1f1f;
+      font-size: 12px;
+    }
+    .sheet-row:last-child {
+      border-bottom: none;
+    }
+    .sheet-val {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
     .btn-primary { background: #FFFFFF; color: #000000; font-weight: 600; transition: all 0.15s ease; }
     .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
     .btn-secondary { background: #1A1A1A; color: #FFFFFF; border: 1px solid #333333; transition: all 0.15s ease; }
@@ -204,7 +225,7 @@
       <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Desempenho por Unidade (10 Clínicas)</h3>
-          <span class="text-[10px] text-neutral-400">Bruto (Massagens) • Líquido & Clientes</span>
+          <span class="text-[10px] text-neutral-400">Semana • Líquido & Clientes</span>
         </div>
         <div id="exec-units-bars" class="space-y-3"></div>
       </div>
@@ -300,7 +321,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold tracking-wide">Fechamento Semanal & Caixa Final</h2>
-          <p class="text-xs text-neutral-400">Subtotal, multas de meta (casa), gerência, prêmio, despesas e saldo</p>
+          <p class="text-xs text-neutral-400">Folha de fechamento, repasses, depósitos e caixa final</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-toggle-week-lock" onclick="toggleWeekLock()" class="btn-secondary px-3 py-2 rounded-xl text-xs font-medium">
@@ -345,7 +366,7 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Comissão Bruta)</h3>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Pagamento Bruto)</h3>
           <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Gerência + Prêmio</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
@@ -702,7 +723,7 @@
           <label class="block text-neutral-400 mb-1">Origem / Tipo do Lançamento</label>
           <select id="exp-type" onchange="toggleExpensePersonBox()" class="w-full rounded-xl px-3 py-2.5">
             <option value="casa">Despesa da Clínica (Desconta do total da clínica)</option>
-            <option value="reembolso">Compra p/ Clínica Paga do Bolso (Reembolsar no Fechamento)</option>
+            <option value="reembolso">Compra p/ Clínica Paga do Bolso (Despesa + Reembolsar no Fechamento)</option>
             <option value="vale">Vale / Adiantamento de Terapeuta (Descontar no Fechamento)</option>
           </select>
         </div>
@@ -714,7 +735,7 @@
 
         <div>
           <label class="block text-neutral-400 mb-1">Descrição / Itens Comprados</label>
-          <input type="text" id="exp-desc" placeholder="Ex: Papel toalha, água, sabonete..." class="w-full rounded-xl px-3 py-2.5" />
+          <input type="text" id="exp-desc" placeholder="Ex: Incensos / pano chão / isqueiros..." class="w-full rounded-xl px-3 py-2.5" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -1074,6 +1095,13 @@
       return list.reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
     }
 
+    // Despesas da clínica incluem 'casa' e 'reembolso' (pago do bolso pela gerência/equipe para a clínica)
+    function getClinicExpensesTotal(weekExpenses) {
+      return (weekExpenses || [])
+        .filter(e => e.type === "casa" || e.type === "reembolso")
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+    }
+
     function getWeekCashOutflows(weekExpenses) {
       return (weekExpenses || [])
         .filter(e => e.type === "casa" || e.type === "vale")
@@ -1155,7 +1183,7 @@
         const subDetails = [];
         if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
         if (isCashRow && appliedCashOutflow > 0) {
-          subDetails.push(`Espécie bruto: ${formatBRL(rawNoFeeSum)} • Desc. vales/despesas: -${formatBRL(appliedCashOutflow)}`);
+          subDetails.push(`Espécie bruto: ${formatBRL(rawNoFeeSum)} • Desc. vales/desp.: -${formatBRL(appliedCashOutflow)}`);
         }
         if (m.code !== "A" && count > 0) {
           subDetails.push(`R$ 30 fora`);
@@ -2456,7 +2484,7 @@
       document.getElementById("exec-kpis-box").innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="glass-card-elevated rounded-xl p-3">
-            <p class="text-[10px] uppercase text-neutral-400">Total Bruto</p>
+            <p class="text-[10px] uppercase text-neutral-400">Semana</p>
             <p class="text-base font-bold text-white mt-0.5">${formatBRL(weekBrutoMassages)}</p>
             <div class="mt-0.5">${growthBadge}</div>
           </div>
@@ -2466,12 +2494,12 @@
             <p class="text-[10px] text-neutral-400 mt-0.5">Massagem + caixinha</p>
           </div>
           <div class="glass-card-elevated rounded-xl p-3">
-            <p class="text-[10px] uppercase text-neutral-400">Subtotal Clínica</p>
+            <p class="text-[10px] uppercase text-neutral-400">Sub Total</p>
             <p class="text-base font-bold text-white mt-0.5">${formatBRL(houseNet)}</p>
             <p class="text-[10px] text-neutral-400 mt-0.5">Parte da clínica nas massagens</p>
           </div>
           <div class="glass-card-elevated rounded-xl p-3">
-            <p class="text-[10px] uppercase text-neutral-400">Clientes</p>
+            <p class="text-[10px] uppercase text-neutral-400">Atendimentos</p>
             <p class="text-base font-bold text-white mt-0.5">${count}</p>
             <p class="text-[10px] text-neutral-400 mt-0.5">Sem. ant.: ${prevSessions.length}</p>
           </div>
@@ -2612,7 +2640,7 @@
         kpiContainer.innerHTML = `
           <div class="grid grid-cols-3 gap-2.5">
             <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Total Bruto</p>
+              <p class="text-[10px] uppercase text-neutral-400">Semana</p>
               <p class="text-sm sm:text-base font-bold mt-0.5 text-white">${formatBRL(weekBrutoTotal)}</p>
               <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro: ${formatBRL(cashReceived)}</p>
             </div>
@@ -2622,7 +2650,7 @@
               <p class="text-[10px] text-neutral-400 mt-0.5">${pixWithoutFeeTotal > 0 ? `Pix: ${formatBRL(pixWithoutFeeTotal)}` : "R$ 30 fora"}</p>
             </div>
             <div class="glass-card rounded-xl p-3">
-              <p class="text-[10px] uppercase text-neutral-400">Clientes</p>
+              <p class="text-[10px] uppercase text-neutral-400">Atendimentos</p>
               <p class="text-lg font-bold mt-0.5 text-white">${weekSessions.length}</p>
               <p class="text-[10px] text-neutral-400 mt-0.5">${weekSessions.filter(s => Boolean(s.partner)).length} em 4 mãos</p>
             </div>
@@ -2864,11 +2892,9 @@
       const totalTipsAll = weekSessions.reduce((acc, s) => acc + getSessionTipValue(s), 0);
 
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
+      const girlsGrossPay = Math.max(0, weekBrutoMassages - totalHouseFromSessions);
 
-      const clinicExpensesTotal = weekExpenses
-        .filter(e => e.type === "casa")
-        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
+      const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
       const totalValesWeek = weekExpenses
         .filter(e => e.type === "vale")
@@ -3061,7 +3087,7 @@
         const extraTags = [];
         if (extraManagerPay > 0) extraTags.push(`<span class="text-white font-medium">+${formatBRL(extraManagerPay)} gerência+prêmio</span>`);
         if (totalTipsMember > 0) extraTags.push(`<span class="text-emerald-400">+${formatBRL(totalTipsMember)} caixinha</span>`);
-        if (reembolsoSum > 0) extraTags.push(`<span class="text-sky-300">+${formatBRL(reembolsoSum)} reembolso compras</span>`);
+        if (reembolsoSum > 0) extraTags.push(`<span class="text-sky-300">+${formatBRL(reembolsoSum)} reembolso despesa</span>`);
         if (valesSum > 0) extraTags.push(`<span class="text-amber-300">-${formatBRL(valesSum)} vale</span>`);
 
         const safeMemberName = escapeHtml(member.name);
@@ -3098,13 +3124,14 @@
       document.getElementById("team-payroll-list").innerHTML = payrollHtml || `<p class="text-xs text-neutral-500">Nenhuma terapeuta cadastrada.</p>`;
 
       const finalHouseBalance = totalHouseFromSessions + totalPenaltiesCollected - managerTotalBonus - clinicExpensesTotal;
+      const depositsPlusCardPix = weekDepositedTotal + totalCardNoFee + totalPixNoFee;
 
       document.getElementById("finance-summary-card").innerHTML = `
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
-            <span class="text-neutral-400 block">Total Bruto (Massagens)</span>
+            <span class="text-neutral-400 block">SEMANA</span>
             <strong class="text-base text-white">${formatBRL(weekBrutoMassages)}</strong>
-            <span class="block text-[10px] text-neutral-400">Dinheiro líq. (A): ${formatBRL(totalCashOnly)} • ${weekSessions.length} clientes</span>
+            <span class="block text-[10px] text-neutral-400">Dinheiro líq. (A): ${formatBRL(totalCashOnly)} • ${weekSessions.length} atendimentos</span>
             <span class="block text-[10px] text-amber-300">Bruto A: ${formatBRL(totalCashGross)} • Desc. vales/desp.: -${formatBRL(Math.min(totalCashGross, weekCashOutflows))}</span>
           </div>
           <div class="bg-black p-3 rounded-xl border border-neutral-800">
@@ -3123,46 +3150,87 @@
             <span class="block text-[10px] text-neutral-400">Total lançamentos: ${formatBRL(totalExpenses)} • Vales: ${formatBRL(totalValesWeek)}</span>
           </div>
         </div>
+
         ${!isAllUnits ? `
-          <div class="pt-2 border-t border-neutral-800 space-y-1.5 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-neutral-400">Subtotal da Clínica (Massagens):</span>
-              <strong class="text-white">${formatBRL(totalHouseFromSessions)}</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="sheet-grid rounded-xl overflow-hidden">
+              <div class="sheet-row bg-neutral-900/90">
+                <span class="font-bold uppercase tracking-wider text-white">SEMANA</span>
+                <strong class="sheet-val text-white">${formatBRL(weekBrutoMassages)}</strong>
+              </div>
+              <div class="sheet-row">
+                <span class="text-neutral-300">(−) Pagamento Bruto <span class="text-[10px] text-neutral-400">(meninas)</span></span>
+                <strong class="sheet-val text-neutral-200">- ${formatBRL(girlsGrossPay)}</strong>
+              </div>
+              <div class="sheet-row bg-neutral-900/50">
+                <span class="font-semibold text-white">SUB TOTAL</span>
+                <strong class="sheet-val text-white">${formatBRL(totalHouseFromSessions)}</strong>
+              </div>
+              <div class="sheet-row">
+                <span class="text-neutral-300">(+) CASA <span class="text-[10px] text-neutral-400">(multas meta)</span></span>
+                <strong class="sheet-val text-emerald-400">+ ${formatBRL(totalPenaltiesCollected)}</strong>
+              </div>
+              <div class="sheet-row">
+                <span class="text-neutral-300">(−) GERÊNCIA <span class="text-[10px] text-neutral-400">(fixo)</span></span>
+                <strong class="sheet-val text-neutral-300">- ${formatBRL(managerFixed)}</strong>
+              </div>
+              <div class="sheet-row">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-neutral-300">(−) PRÊMIO</span>
+                  ${hasCustomPrize ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200">Ajustado</span>` : `<span class="text-[9px] text-neutral-400">(R$7k=R$100)</span>`}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <strong class="sheet-val text-neutral-300">- ${formatBRL(managerPrize)}</strong>
+                  <button onclick="editWeekPrizeOverride('${escapeHtml(activeUnitFilter)}', '${week.startStr}', ${autoPrize}, ${hasCustomPrize ? overrideObj.customPrize : 'null'})" class="btn-secondary px-2 py-0.5 rounded text-[10px]">
+                    Ajustar
+                  </button>
+                </div>
+              </div>
+              <div class="sheet-row">
+                <span class="text-neutral-300">(−) DESPESAS <span class="text-[10px] text-neutral-400">(clínica + bolso)</span></span>
+                <strong class="sheet-val text-neutral-300">- ${formatBRL(clinicExpensesTotal)}</strong>
+              </div>
+              <div class="sheet-row bg-white text-black font-bold">
+                <span class="uppercase tracking-wider">TOTAL</span>
+                <span class="sheet-val text-sm">${formatBRL(finalHouseBalance)}</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="text-neutral-400">Casa (Multas Meta Não Batida):</span>
-              <strong class="text-emerald-400">+ ${formatBRL(totalPenaltiesCollected)}</strong>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-neutral-400">Gerência (Fixo):</span>
-              <strong class="text-neutral-300">- ${formatBRL(managerFixed)}</strong>
-            </div>
-            <div class="flex items-center justify-between gap-2">
+
+            <div class="sheet-grid rounded-xl overflow-hidden flex flex-col justify-between">
               <div>
-                <span class="text-neutral-400">Prêmio (R$ 7k = R$ 100 • +R$ 1k = +R$ 50):</span>
-                ${hasCustomPrize ? `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-200">Ajustado</span>` : ""}
+                <div class="sheet-row bg-neutral-900/90">
+                  <span class="font-bold uppercase tracking-wider text-white">Conferência Caixa</span>
+                  <span class="text-[10px] text-neutral-400">Depósitos + Cartão/Pix</span>
+                </div>
+                <div class="sheet-row">
+                  <span class="text-neutral-300">TOTAL DEPÓSITOS (A)</span>
+                  <strong class="sheet-val text-white">${formatBRL(weekDepositedTotal)}</strong>
+                </div>
+                <div class="sheet-row">
+                  <span class="text-neutral-300">TOTAL CARTÃO / PIX</span>
+                  <strong class="sheet-val text-white">${formatBRL(totalCardNoFee + totalPixNoFee)}</strong>
+                </div>
+                <div class="sheet-row bg-neutral-900/50">
+                  <span class="font-semibold text-white">TOTAL ENTRADAS</span>
+                  <strong class="sheet-val text-white">${formatBRL(depositsPlusCardPix)}</strong>
+                </div>
+                <div class="sheet-row">
+                  <span class="text-neutral-300">(−) PGTO. LÍQUIDO</span>
+                  <strong class="sheet-val text-neutral-300">- ${formatBRL(girlsGrossPay)}</strong>
+                </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <strong class="text-neutral-300">- ${formatBRL(managerPrize)}</strong>
-                <button onclick="editWeekPrizeOverride('${escapeHtml(activeUnitFilter)}', '${week.startStr}', ${autoPrize}, ${hasCustomPrize ? overrideObj.customPrize : 'null'})" class="btn-secondary px-2 py-0.5 rounded text-[10px]">
-                  Ajustar
-                </button>
+              <div class="sheet-row bg-neutral-900 border-t border-white/25">
+                <span class="text-[11px] text-neutral-300">Gerência + Prêmio (Thaís):</span>
+                <strong class="sheet-val text-white">${formatBRL(managerTotalBonus)}</strong>
               </div>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-neutral-400">Despesas da Clínica:</span>
-              <strong class="text-neutral-300">- ${formatBRL(clinicExpensesTotal)}</strong>
-            </div>
-            <div class="flex items-center justify-between pt-1 border-t border-neutral-800/70">
-              <span class="text-neutral-200 font-medium">Total Gerência + Prêmio (Thaís):</span>
-              <strong class="text-white">${formatBRL(managerTotalBonus)}</strong>
             </div>
           </div>
-        ` : ""}
-        <div class="bg-white text-black rounded-xl p-3 flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider">${isAllUnits ? "Saldo Consolidado Rede" : "Total da Clínica"}</span>
-          <span class="text-lg font-bold">${formatBRL(finalHouseBalance)}</span>
-        </div>
+        ` : `
+          <div class="bg-white text-black rounded-xl p-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider">Saldo Consolidado Rede</span>
+            <span class="text-lg font-bold">${formatBRL(finalHouseBalance)}</span>
+          </div>
+        `}
       `;
 
       document.getElementById("expenses-list").innerHTML = weekExpenses.length
@@ -3171,7 +3239,7 @@
             if (e.type === "vale") {
               badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200">Descontado de ${escapeHtml(e.therapist)}</span>`;
             } else if (e.type === "reembolso") {
-              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-200">Reembolsado p/ ${escapeHtml(e.therapist)}</span>`;
+              badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-200">Despesa da Clínica • Reembolsar ${escapeHtml(e.therapist)}</span>`;
             } else {
               badgeHtml = `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-300">Desconta da Clínica</span>`;
             }
@@ -3197,7 +3265,7 @@
     window.exportCSV = () => {
       const week = getSelectedWeekBounds();
       const isAllUnits = (currentUser.role === "owner" && activeUnitFilter === "ALL");
-      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Total Bruto (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
+      const headers = ["Data", "Hora", "Unidade", "Terapeuta", "Parceira 4 Maos", "Sala", "Servico", "Cliente", "Pagamento", "Semana (Massagem)", "Caixinha", "Total Liquido (Massagem + Caixinha)", "Acrescimo Cartao/Pix", "Total Cobrado", "Subtotal Clinica"];
       const rows = [headers.map(escapeCsvCell).join(";")];
 
       sortSessionsChronologically(
