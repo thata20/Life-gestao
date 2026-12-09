@@ -367,7 +367,7 @@
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Pagamento Líquido)</h3>
-          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Vales</span>
+          <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Meta • Vales</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
       </div>
@@ -1137,24 +1137,6 @@
     function getSessionHouseShare(s) {
       const massageVal = getSessionMassageValue(s);
       return s.partner ? (massageVal / 3) : (massageVal * 0.5);
-    }
-
-    // Pagamento Líquido das meninas: soma das comissões das massagens + caixinhas + reembolsos - vales
-    function getGirlsNetPayment(weekSessions, weekExpenses) {
-      const therapistMassagesAndTips = (weekSessions || []).reduce((acc, s) => {
-        const comms = getSessionCommissions(s);
-        return acc + comms.comm1 + comms.comm2;
-      }, 0);
-
-      const reembolsosSum = (weekExpenses || [])
-        .filter(e => e.type === "reembolso")
-        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-      const valesSum = (weekExpenses || [])
-        .filter(e => e.type === "vale")
-        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-      return Math.max(0, therapistMassagesAndTips + reembolsosSum - valesSum);
     }
 
     function buildPaymentBreakdownHTML(sessions, options = {}) {
@@ -2909,7 +2891,6 @@
 
       const totalHouseFromSessions = weekSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
       const girlsGrossPay = Math.max(0, weekBrutoMassages - totalHouseFromSessions);
-      const girlsNetPayTotal = getGirlsNetPayment(weekSessions, weekExpenses);
 
       const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
       const totalExpenses = weekExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -3049,6 +3030,7 @@
         : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
 
       let totalPenaltiesCollected = 0;
+      let girlsNetPayTotal = 0;
 
       const payrollHtml = unitStaff.map(member => {
         const unitLabel = member.unit || activeUnitFilter;
@@ -3089,7 +3071,12 @@
         const weekExempt = isStaffExemptForWeek(member, week.startStr);
         const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
         totalPenaltiesCollected += penalty;
-        const netPay = Math.max(0, grossComm + extraManagerPay + reembolsoSum - penalty - valesSum);
+
+        // Repasse líquido apenas das massagens/caixinhas/reembolsos/meta/vales (sem gerência/prêmio)
+        const therapistOnlyNetPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum);
+        girlsNetPayTotal += therapistOnlyNetPay;
+
+        const netPay = Math.max(0, therapistOnlyNetPay + extraManagerPay);
 
         let statusLine = "";
         if (count === 0) {
@@ -3232,7 +3219,7 @@
                   <strong class="sheet-val text-white">${formatBRL(depositsPlusCardPix)}</strong>
                 </div>
                 <div class="sheet-row">
-                  <span class="text-neutral-300">(−) PGTO. LÍQUIDO <span class="text-[10px] text-neutral-400">(comissões+caixinha-vales)</span></span>
+                  <span class="text-neutral-300">(−) PGTO. LÍQUIDO <span class="text-[10px] text-neutral-400">(repasses equipe)</span></span>
                   <strong class="sheet-val text-neutral-300">- ${formatBRL(girlsNetPayTotal)}</strong>
                 </div>
               </div>
