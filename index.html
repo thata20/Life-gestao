@@ -2579,8 +2579,12 @@
         (isAllUnits || e.unit === activeUnitFilter) && e.date >= week.startStr && e.date <= week.endStr
       );
 
+      const unitDeposits = depositsList.filter(d =>
+        (isAllUnits || d.unit === activeUnitFilter) && d.date >= week.startStr && d.date <= week.endStr
+      );
+
       if (currentUser.role === "owner") {
-        renderExecutiveDashboard(week, unitSessions, unitExpenses);
+        renderExecutiveDashboard(week, unitSessions, unitExpenses, unitDeposits);
       }
 
       renderAuditAlerts(unitSessions);
@@ -2589,7 +2593,7 @@
       renderFinance();
     }
 
-    function renderExecutiveDashboard(week, weekSessions, weekExpenses = []) {
+    function renderExecutiveDashboard(week, weekSessions, weekExpenses = [], weekDeposits = []) {
       const isAllUnits = activeUnitFilter === "ALL";
       const scopeLabel = isAllUnits ? "Todas as Unidades (Rede)" : `Unidade ${escapeHtml(activeUnitFilter)}`;
 
@@ -2604,6 +2608,11 @@
       const weekBrutoMassages = sumSessionsWithoutFee(weekSessions);
       const prevBrutoMassages = sumSessionsWithoutFee(prevSessions);
       const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
+      const valesTotal = weekExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const cashNetTotal = getCashNetAmount(weekSessions, weekExpenses);
+      const cardPixNoFeeTotal = weekSessions
+        .filter(s => s.payment === "C" || s.payment === "D" || s.payment === "P")
+        .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
       const count = weekSessions.length;
 
       let netResultTotal = 0;
@@ -2627,6 +2636,35 @@
 
       const avgTicket = count > 0 ? (weekBrutoMassages / count) : 0;
 
+      let singleUnitStatusStrip = "";
+      if (!isAllUnits) {
+        const lockedUnit = isWeekLocked(activeUnitFilter, week.startStr);
+        const dayCashIn = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
+        const expectedDeposit = Math.max(0, dayCashIn - getWeekCashOutflows(weekExpenses));
+        const depositedSum = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+        const pendingDeposit = Math.max(0, expectedDeposit - depositedSum);
+
+        const lockChip = lockedUnit
+          ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-semibold">Ciclo Fechado ✓</span>`
+          : `<span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300">Ciclo Aberto</span>`;
+
+        const depChip = (expectedDeposit > 0 || depositedSum > 0)
+          ? (pendingDeposit <= 0
+              ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-semibold">Espécie Depositada ✓</span>`
+              : `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold">Falta Depositar ${formatBRL(pendingDeposit)}</span>`)
+          : `<span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">Sem espécie</span>`;
+
+        singleUnitStatusStrip = `
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-neutral-800/90">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${lockChip}
+              ${depChip}
+            </div>
+            <span class="text-[10px] text-neutral-400">Vales na semana: <strong class="text-neutral-200">${formatBRL(valesTotal)}</strong></span>
+          </div>
+        `;
+      }
+
       document.getElementById("exec-kpis-box").innerHTML = `
         <div class="hero-card rounded-2xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-3 flex-wrap">
@@ -2641,23 +2679,30 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-neutral-800/90">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-neutral-800/90">
             <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
               <p class="text-[10px] uppercase text-neutral-400">Massagens</p>
               <p class="text-sm font-bold text-white mt-0.5">${formatBRL(weekBrutoMassages)}</p>
-              <p class="text-[10px] text-neutral-500 mt-0.5">Sem taxa de R$ 30</p>
+              <p class="text-[10px] text-neutral-500 mt-0.5">Média: ${formatBRL(avgTicket)}</p>
+            </div>
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
+              <p class="text-[10px] uppercase text-neutral-400">Espécie Líq. (A)</p>
+              <p class="text-sm font-bold text-white mt-0.5">${formatBRL(cashNetTotal)}</p>
+              <p class="text-[10px] text-neutral-500 mt-0.5">Após saídas gaveta</p>
+            </div>
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
+              <p class="text-[10px] uppercase text-neutral-400">Cartão + Pix</p>
+              <p class="text-sm font-bold text-white mt-0.5">${formatBRL(cardPixNoFeeTotal)}</p>
+              <p class="text-[10px] text-neutral-500 mt-0.5">Sem taxa R$ 30</p>
             </div>
             <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
               <p class="text-[10px] uppercase text-neutral-400">Despesas Clínica</p>
               <p class="text-sm font-bold text-amber-200 mt-0.5">- ${formatBRL(clinicExpensesTotal)}</p>
               <p class="text-[10px] text-neutral-500 mt-0.5">Casa + reembolsos</p>
             </div>
-            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
-              <p class="text-[10px] uppercase text-neutral-400">Média / Cliente</p>
-              <p class="text-sm font-bold text-white mt-0.5">${formatBRL(avgTicket)}</p>
-              <p class="text-[10px] text-neutral-500 mt-0.5">Sem. ant.: ${prevSessions.length}x</p>
-            </div>
           </div>
+
+          ${singleUnitStatusStrip}
         </div>
       `;
 
@@ -2667,7 +2712,7 @@
         const unitStats = ALL_UNITS.map(uName => {
           const uSess = weekSessions.filter(s => s.unit === uName);
           const uExp = weekExpenses.filter(e => e.unit === uName);
-          const uDep = depositsList.filter(d => d.unit === uName && d.date >= week.startStr && d.date <= week.endStr);
+          const uDep = weekDeposits.filter(d => d.unit === uName);
 
           const uBruto = sumSessionsWithoutFee(uSess);
           const uNet = computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
@@ -3448,27 +3493,6 @@
         const netPay = Math.max(0, grossComm + reembolsoSum - penalty - valesSum + extraManagerPay);
         girlsNetPayTotal += netPay;
 
-        const goalTarget = getPersonalGoalTarget(unitLabel, week.startStr, member.name);
-        let goalProgressHtml = "";
-        if (goalTarget > 0) {
-          const pctRaw = Math.round((grossComm / goalTarget) * 100);
-          const barPct = Math.max(0, Math.min(100, pctRaw));
-          const missing = Math.max(0, goalTarget - grossComm);
-          goalProgressHtml = `
-            <div class="mt-2 pt-2 border-t border-neutral-800/80 space-y-1">
-              <div class="flex items-center justify-between text-[10px] text-neutral-300 gap-2">
-                <span>Meta pessoal: <strong class="text-white">${formatBRL(grossComm)}</strong> / ${formatBRL(goalTarget)} (${pctRaw}%)</span>
-                <span class="${missing === 0 ? 'text-emerald-400 font-semibold' : 'text-neutral-400'}">
-                  ${missing === 0 ? "Meta batida ✓" : `Falta ${formatBRL(missing)}`}
-                </span>
-              </div>
-              <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden">
-                <div class="${missing === 0 ? 'bg-emerald-400' : 'bg-white'} h-1.5 rounded-full" style="width: ${barPct}%"></div>
-              </div>
-            </div>
-          `;
-        }
-
         let statusLine = "";
         if (count === 0) {
           statusLine = `Atendimentos: <strong class="text-white">0</strong> <span class="text-neutral-400">• Folga / Não veio (Isenta)</span>`;
@@ -3514,7 +3538,6 @@
                 </button>
               </div>
             </div>
-            ${goalProgressHtml}
           </div>
         `;
       }).join("");
