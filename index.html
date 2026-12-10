@@ -209,75 +209,80 @@
     <!-- ALERTAS INTELIGENTES DE AUDITORIA (GERÊNCIA) -->
     <div id="audit-alerts-box" class="hidden space-y-2"></div>
 
-    <!-- ABA 0: PAINEL EXECUTIVO (EXCLUSIVO DIRETORIA / DONO) -->
+    <!-- ABA 0: PAINEL EXECUTIVO (EXCLUSIVO DIRETORIA / DONO — FORMATO DIDÁTICO) -->
     <section id="tab-executive" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold tracking-wide">Painel Executivo da Rede</h2>
-          <p class="text-xs text-neutral-400" id="exec-subtitle">Indicadores consolidados, unidades e massagens</p>
+          <h2 class="text-base font-bold tracking-wide">Resumo da Semana</h2>
+          <p class="text-xs text-neutral-400" id="exec-subtitle">Leitura simples para conferência do caixa, equipe e depósitos</p>
         </div>
         <button onclick="exportCSV()" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
-          Exportar CSV
+          Baixar Planilha (CSV)
         </button>
       </div>
 
+      <!-- 1. SEMANA + TOTAL DAS MASSAGENS + TOTAL PARA A CLÍNICA -->
       <div id="exec-kpis-box"></div>
 
+      <!-- 2. DINHEIRO (ESPÉCIE) JUNTO, POR DIA E FOTO DO DEPÓSITO -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Dinheiro (Espécie) — Total, Por Dia e Depósitos</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Quanto entrou em dinheiro na semana, dia a dia e foto do comprovante</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300">Espécie</span>
+        </div>
+        <div id="exec-cash-deposits-box" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 3. CADA FORMA DE PAGAMENTO (DINHEIRO, CRÉDITO, DÉBITO, PIX) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Por Forma de Pagamento</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Dinheiro, Crédito, Débito e Pix separados • Clique para ver os lançamentos</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Massagem + Caixinha</span>
+        </div>
+        <div id="exec-payment-breakdown" class="space-y-2"></div>
+        <div id="exec-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5 mt-2"></div>
+      </div>
+
+      <!-- 4. TOTAL DE CADA TERAPEUTA -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total de Cada Terapeuta</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Atendimentos da semana e valor final de cada uma no acerto</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Semana</span>
+        </div>
+        <div id="exec-therapists-breakdown" class="space-y-2"></div>
+      </div>
+
+      <!-- 5. TOTAL DAS MASSAGENS (POR TIPO) -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Total das Massagens (Por Tipo)</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Quantidade de clientes e soma do valor de cada massagem</p>
+          </div>
+          <span class="text-[10px] text-neutral-400">Sem caixinha</span>
+        </div>
+        <div id="exec-service-breakdown" class="space-y-2"></div>
+      </div>
+
+      <!-- 6. COMPARATIVO ENTRE AS 10 UNIDADES (QUANDO EM "TODAS AS UNIDADES") -->
       <div id="exec-units-card" class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
-            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Desempenho por Unidade (10 Clínicas)</h3>
-            <p class="text-[10px] text-neutral-400 mt-0.5">Resultado líquido, faturamento, fechamento e depósitos</p>
+            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Resumo das 10 Unidades</h3>
+            <p class="text-[10px] text-neutral-400 mt-0.5">Total da semana, total da clínica e situação do depósito em dinheiro</p>
           </div>
-          <span class="text-[10px] text-neutral-400">Ciclo Atual</span>
+          <span class="text-[10px] text-neutral-400">Rede</span>
         </div>
         <div id="exec-units-bars" class="space-y-3"></div>
-      </div>
-
-      <div id="exec-subtabs-bar" class="flex items-center gap-2 overflow-x-auto pb-1">
-        <button onclick="switchExecSubTab('overview')" id="exec-subtab-overview" class="btn-primary px-3 py-2 rounded-xl text-xs shrink-0">
-          Resumo & Pagamentos
-        </button>
-        <button onclick="switchExecSubTab('A')" id="exec-subtab-A" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
-          Dinheiro
-        </button>
-        <button onclick="switchExecSubTab('C')" id="exec-subtab-C" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
-          Crédito
-        </button>
-        <button onclick="switchExecSubTab('D')" id="exec-subtab-D" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
-          Débito
-        </button>
-        <button onclick="switchExecSubTab('P')" id="exec-subtab-P" class="btn-secondary px-3 py-2 rounded-xl text-xs shrink-0">
-          Pix
-        </button>
-      </div>
-
-      <div id="exec-overview-panel" class="space-y-4">
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Entradas por Forma de Pagamento</h3>
-            <span class="text-[10px] text-neutral-400">Massagem + Caixinha</span>
-          </div>
-          <div id="exec-payment-breakdown" class="space-y-2"></div>
-        </div>
-
-        <div id="exec-method-inline-drawer" class="hidden glass-card-elevated rounded-2xl p-4 space-y-2.5"></div>
-
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-            <h3 class="text-xs uppercase tracking-wider text-white font-semibold">Massagens Realizadas no Ciclo</h3>
-            <span class="text-[10px] text-neutral-400">Quantidade & Soma das Massagens</span>
-          </div>
-          <div id="exec-service-breakdown" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div id="exec-method-tab-panel" class="hidden glass-card rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
-          <h3 class="text-xs uppercase tracking-wider text-white font-semibold" id="exec-method-tab-title">Lançamentos</h3>
-          <span class="text-[10px] text-neutral-400">Massagem + Caixinha</span>
-        </div>
-        <div id="exec-method-tab-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -372,7 +377,7 @@
 
       <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe (Pagamento Líquido)</h3>
+          <h3 class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">Apuração & Repasses da Equipe</h3>
           <span class="text-[10px] text-neutral-500">Individual: 50% • 4 Mãos: ÷3 • Caixinha • Meta • Vales</span>
         </div>
         <div id="team-payroll-list" class="space-y-3"></div>
@@ -853,7 +858,6 @@
 
     let currentUser = null;
     let activeUnitFilter = "Botafogo";
-    let activeExecSubTab = "overview";
     let expandedMethodCode = null;
     let expandedFinanceMethodCode = null;
     let staffList = [];
@@ -1241,10 +1245,10 @@
       } = options;
 
       const methods = [
-        { code: "A", label: "A — Dinheiro", shortName: "Dinheiro" },
-        { code: "C", label: "C — Cartão de Crédito", shortName: "Crédito" },
-        { code: "D", label: "D — Cartão de Débito", shortName: "Débito" },
-        { code: "P", label: "P — Pix", shortName: "Pix" }
+        { code: "A", label: "Dinheiro (Espécie)", shortName: "Dinheiro" },
+        { code: "C", label: "Cartão de Crédito", shortName: "Crédito" },
+        { code: "D", label: "Cartão de Débito", shortName: "Débito" },
+        { code: "P", label: "Pix", shortName: "Pix" }
       ];
 
       const cashOutflows = getWeekCashOutflows(weekExpenses);
@@ -1274,20 +1278,20 @@
         const subDetails = [];
         if (tipSum > 0) subDetails.push(`Inclui caixinha: ${formatBRL(tipSum)}`);
         if (isCashRow && appliedCashOutflow > 0) {
-          subDetails.push(`Espécie bruto: ${formatBRL(rawNoFeeSum)} • Desc. vales/desp.: -${formatBRL(appliedCashOutflow)}`);
+          subDetails.push(`Bruto em dinheiro: ${formatBRL(rawNoFeeSum)} • Saídas: -${formatBRL(appliedCashOutflow)}`);
         }
         if (m.code !== "A" && count > 0) {
-          subDetails.push(`R$ 30 fora`);
+          subDetails.push(`Acréscimo R$ 30 separado`);
         }
-        if (isExpandable) subDetails.push(`Clique p/ listar (${count})`);
+        if (isExpandable) subDetails.push(`Toque p/ ver atendimentos (${count})`);
 
         const rowAttrs = isExpandable
           ? `onclick="${toggleFnName}('${m.code}')" role="button" tabindex="0" class="flex items-center justify-between bg-black hover:bg-neutral-900 border ${isExpanded ? 'border-white' : 'border-neutral-700'} rounded-xl px-3 py-2.5 text-xs cursor-pointer transition-colors"`
           : `class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs"`;
 
         const rightLabel = isCashRow
-          ? (appliedCashOutflow > 0 ? "Espécie líquida" : "Espécie + caixinha")
-          : "Massagem + caixinha";
+          ? (appliedCashOutflow > 0 ? "Dinheiro após saídas" : "Dinheiro + caixinha")
+          : "Valor + caixinha";
 
         return `
           <div ${rowAttrs}>
@@ -1311,9 +1315,9 @@
         ${rowsHtml}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
           <div>
-            <span class="font-bold uppercase tracking-wider text-white">Total Líquido (Massagens + Caixinhas)</span>
+            <span class="font-bold uppercase tracking-wider text-white">Soma Geral das Formas de Pagamento</span>
             <span class="block text-[10px] text-neutral-400">
-              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Desc. espécie: -${formatBRL(Math.min(sessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0), cashOutflows))}` : ""} • R$ 30 fora: -${formatBRL(grandFees)}
+              Caixinhas: ${formatBRL(grandTips)}${cashOutflows > 0 ? ` • Saídas dinheiro: -${formatBRL(Math.min(sessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0), cashOutflows))}` : ""} • Acréscimos R$ 30 fora: -${formatBRL(grandFees)}
             </span>
           </div>
           <strong class="text-base text-white">${formatBRL(grandNoFeeSum)}</strong>
@@ -1322,7 +1326,7 @@
     }
 
     function getMethodTitle(code) {
-      if (code === "A") return "Dinheiro";
+      if (code === "A") return "Dinheiro (Espécie)";
       if (code === "C") return "Cartão de Crédito";
       if (code === "D") return "Cartão de Débito";
       if (code === "P") return "Pix";
@@ -1388,6 +1392,7 @@
 
       const map = {};
       let totalClients = 0;
+      let totalMassagesAmount = 0;
 
       sessions.forEach(s => {
         const key = s.service || "Outros";
@@ -1396,6 +1401,7 @@
         map[key].count += 1;
         map[key].sum += massageVal;
         totalClients += 1;
+        totalMassagesAmount += massageVal;
       });
 
       const sorted = Object.entries(map).sort((a, b) => b[1].count - a[1].count || b[1].sum - a[1].sum);
@@ -1413,8 +1419,190 @@
       return `
         ${rowsHtml}
         <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
-          <span class="font-bold uppercase tracking-wider text-white">Total de Clientes / Massagens</span>
-          <strong class="text-base text-white">${totalClients} ${totalClients === 1 ? "cliente" : "clientes"}</strong>
+          <div>
+            <span class="font-bold uppercase tracking-wider text-white">Total das Massagens</span>
+            <span class="block text-[10px] text-neutral-400">${totalClients} ${totalClients === 1 ? "massagem realizada" : "massagens realizadas"}</span>
+          </div>
+          <strong class="text-base text-white">${formatBRL(totalMassagesAmount)}</strong>
+        </div>
+      `;
+    }
+
+    function buildOwnerCashAndDepositsHTML(week, weekSessions, weekExpenses, weekDeposits, isAllUnits) {
+      const cashGrossTotal = weekSessions
+        .filter(s => s.payment === "A")
+        .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const cashOutflowsTotal = getWeekCashOutflows(weekExpenses);
+      const cashAfterOutflows = Math.max(0, cashGrossTotal - cashOutflowsTotal);
+      const depositedTotal = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      const remainingToDeposit = Math.max(0, cashAfterOutflows - depositedTotal);
+
+      const weekDays = getWeekDaysList(week.startStr);
+
+      const daysRowsHtml = weekDays.map(dayStr => {
+        const dayCashIn = weekSessions
+          .filter(s => s.date === dayStr && s.payment === "A")
+          .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+
+        const dayOut = weekExpenses
+          .filter(e => e.date === dayStr && (e.type === "casa" || e.type === "vale"))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+        const dayNetCash = Math.max(0, dayCashIn - dayOut);
+        const dayDeps = weekDeposits.filter(d => d.date === dayStr);
+        const dayDepSum = dayDeps.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+
+        const photosButtonsHtml = dayDeps.map(d => {
+          if (d.receiptUrl) {
+            return `
+              <button onclick="openDepositReceiptViewer('${d.id}')" class="inline-flex items-center gap-1.5 bg-neutral-900 hover:bg-neutral-800 border border-emerald-500/40 text-emerald-200 px-2.5 py-1 rounded-lg text-[11px] font-medium">
+                <img src="${d.receiptUrl}" alt="Depósito" class="w-5 h-5 rounded object-cover border border-neutral-700" />
+                <span>Ver foto (${formatBRL(d.amount)})${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""}</span>
+              </button>
+            `;
+          }
+          return `
+            <span class="inline-flex items-center bg-neutral-900 border border-neutral-700 text-neutral-300 px-2 py-1 rounded-lg text-[10px]">
+              Depósito ${formatBRL(d.amount)}${isAllUnits ? ` • ${escapeHtml(d.unit)}` : ""} (sem foto)
+            </span>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-black border border-neutral-800 rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <strong class="text-white">${formatFullDayCardTitle(dayStr)}</strong>
+                <span class="block text-[10px] text-neutral-400">
+                  Entrou em dinheiro: <strong class="text-neutral-200">${formatBRL(dayCashIn)}</strong>${dayOut > 0 ? ` • Saídas do dia: -${formatBRL(dayOut)}` : ""} • Depositado: <strong class="text-neutral-200">${formatBRL(dayDepSum)}</strong>
+                </span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-neutral-400 block">Dinheiro do dia</span>
+                <strong class="text-sm text-white">${formatBRL(dayNetCash)}</strong>
+              </div>
+            </div>
+            ${photosButtonsHtml ? `<div class="flex items-center gap-2 flex-wrap pt-1 border-t border-neutral-900">${photosButtonsHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="bg-black border border-neutral-800 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-neutral-400 block">Total em Dinheiro na Semana</span>
+            <strong class="text-base text-white mt-0.5 block">${formatBRL(cashGrossTotal)}</strong>
+            <span class="text-[10px] text-neutral-400">Após saídas: ${formatBRL(cashAfterOutflows)}</span>
+          </div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-neutral-400 block">Total Depositado</span>
+            <strong class="text-base text-emerald-400 mt-0.5 block">${formatBRL(depositedTotal)}</strong>
+            <span class="text-[10px] text-neutral-400">${weekDeposits.length} ${weekDeposits.length === 1 ? "depósito registrado" : "depósitos registrados"}</span>
+          </div>
+          <div class="bg-black border border-neutral-800 rounded-xl p-3">
+            <span class="text-[10px] uppercase text-neutral-400 block">Falta Depositar</span>
+            <strong class="text-base ${remainingToDeposit > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5 block">${remainingToDeposit > 0 ? formatBRL(remainingToDeposit) : "R$ 0,00 ✓"}</strong>
+            <span class="text-[10px] text-neutral-400">${remainingToDeposit > 0 ? "Pendente no caixa" : "Tudo depositado"}</span>
+          </div>
+        </div>
+        <div class="space-y-2 pt-1">
+          ${daysRowsHtml}
+        </div>
+      `;
+    }
+
+    function buildOwnerTherapistsHTML(week, weekSessions, weekExpenses, isAllUnits) {
+      const unitStaff = isAllUnits
+        ? staffList
+        : staffList.filter(s => !s.unit || s.unit === activeUnitFilter);
+
+      const rows = unitStaff.map(member => {
+        const unitLabel = member.unit || activeUnitFilter;
+        const mySessions = weekSessions.filter(s =>
+          (s.therapist === member.name || s.partner === member.name) &&
+          (!isAllUnits || !member.unit || s.unit === member.unit)
+        );
+        const count = mySessions.length;
+        const grossComm = mySessions.reduce((acc, s) => {
+          const comms = getSessionCommissions(s);
+          if (s.therapist === member.name) return acc + comms.comm1;
+          if (s.partner === member.name) return acc + comms.comm2;
+          return acc;
+        }, 0);
+
+        const tipsMember = mySessions.reduce((acc, s) => {
+          if (s.partner) {
+            if (s.therapist === member.name) return acc + Number(s.tip1 ?? 0);
+            if (s.partner === member.name) return acc + Number(s.tip2 ?? 0);
+            return acc;
+          }
+          if (s.therapist === member.name) return acc + Number(s.tip ?? s.tip1 ?? 0);
+          return acc;
+        }, 0);
+
+        const valesSum = weekExpenses
+          .filter(e => e.type === "vale" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+        const reembolsoSum = weekExpenses
+          .filter(e => e.type === "reembolso" && e.therapist === member.name && (!isAllUnits || e.unit === unitLabel))
+          .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+        const weekExempt = isStaffExemptForWeek(member, week.startStr);
+        const penalty = (!weekExempt && count > 0 && count < 8) ? 110 : 0;
+
+        const uBruto = isAllUnits
+          ? sumSessionsWithoutFee(weekSessions.filter(s => s.unit === unitLabel))
+          : sumSessionsWithoutFee(weekSessions);
+        const autoPrize = calculateWeeklyPrize(uBruto);
+        const overrideObj = weekPrizeOverridesMap[`${unitLabel}_${week.startStr}`];
+        const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
+        const managerExtra = (!isAllUnits && member.type === "gerente_isenta") ? (200 + prize) : 0;
+
+        const totalPerson = Math.max(0, grossComm + reembolsoSum - penalty - valesSum + managerExtra);
+
+        const details = [];
+        details.push(`${count} ${count === 1 ? "atendimento" : "atendimentos"}`);
+        if (tipsMember > 0) details.push(`inclui ${formatBRL(tipsMember)} de caixinha`);
+        if (valesSum > 0) details.push(`desc. ${formatBRL(valesSum)} de vale`);
+        if (reembolsoSum > 0) details.push(`+${formatBRL(reembolsoSum)} reembolso`);
+        if (penalty > 0) details.push(`-R$ 110 meta`);
+        if (managerExtra > 0) details.push(`+${formatBRL(managerExtra)} gerência/prêmio`);
+
+        return {
+          name: member.name,
+          unitLabel,
+          count,
+          totalPerson,
+          detailsText: details.join(" • ")
+        };
+      }).sort((a, b) => b.totalPerson - a.totalPerson || b.count - a.count);
+
+      if (rows.length === 0) {
+        return `<p class="text-xs text-neutral-500 py-2">Nenhuma terapeuta cadastrada.</p>`;
+      }
+
+      const grandTotalTherapists = rows.reduce((acc, r) => acc + r.totalPerson, 0);
+
+      return `
+        ${rows.map(r => `
+          <div class="flex items-center justify-between bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-xs gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <strong class="text-white text-sm">${escapeHtml(r.name)}</strong>
+                ${isAllUnits ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">${escapeHtml(r.unitLabel)}</span>` : ""}
+              </div>
+              <span class="text-[10px] text-neutral-400 block mt-0.5">${escapeHtml(r.detailsText)}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <strong class="text-sm text-white">${formatBRL(r.totalPerson)}</strong>
+              <span class="text-[10px] text-neutral-400 block">Total na semana</span>
+            </div>
+          </div>
+        `).join("")}
+        <div class="flex items-center justify-between bg-neutral-900 border border-white/25 rounded-xl px-3.5 py-2.5 text-xs mt-1">
+          <span class="font-bold uppercase tracking-wider text-white">Total Soma da Equipe</span>
+          <strong class="text-base text-white">${formatBRL(grandTotalTherapists)}</strong>
         </div>
       `;
     }
@@ -1503,7 +1691,10 @@
 
       onSnapshot(query(collection(db, "depositos"), orderBy("date", "asc")), (snap) => {
         depositsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (currentUser) renderFinance();
+        if (currentUser) {
+          renderAll();
+          renderFinance();
+        }
       });
     }
 
@@ -1665,10 +1856,8 @@
       document.getElementById("owner-master-pin-box").classList.toggle("hidden", !isOwner);
       document.getElementById("btn-pin-notice").classList.toggle("hidden", !isAdmin);
 
-      activeExecSubTab = "overview";
       expandedMethodCode = null;
       expandedFinanceMethodCode = null;
-      syncExecSubTabUI();
 
       syncSettingsPinInputs();
       populateStaffDropdowns();
@@ -1712,12 +1901,6 @@
       }
     };
 
-    window.switchExecSubTab = (subTab) => {
-      activeExecSubTab = subTab;
-      syncExecSubTabUI();
-      renderAll();
-    };
-
     window.toggleMethodInlineDrawer = (code) => {
       expandedMethodCode = (expandedMethodCode === code) ? null : code;
       renderAll();
@@ -1727,37 +1910,6 @@
       expandedFinanceMethodCode = (expandedFinanceMethodCode === code) ? null : code;
       renderFinance();
     };
-
-    function syncExecSubTabUI() {
-      const btnOverview = document.getElementById("exec-subtab-overview");
-      const btnC = document.getElementById("exec-subtab-C");
-      const btnD = document.getElementById("exec-subtab-D");
-      const btnP = document.getElementById("exec-subtab-P");
-      const btnA = document.getElementById("exec-subtab-A");
-      const panelOverview = document.getElementById("exec-overview-panel");
-      const panelMethod = document.getElementById("exec-method-tab-panel");
-      if (!btnOverview || !btnC || !btnD || !btnP || !btnA || !panelOverview || !panelMethod) return;
-
-      [btnOverview, btnC, btnD, btnP, btnA].forEach(btn => {
-        btn.classList.remove("btn-primary");
-        btn.classList.add("btn-secondary");
-      });
-
-      if (activeExecSubTab === "C" || activeExecSubTab === "D" || activeExecSubTab === "P" || activeExecSubTab === "A") {
-        const activeBtn = document.getElementById(`exec-subtab-${activeExecSubTab}`);
-        if (activeBtn) {
-          activeBtn.classList.remove("btn-secondary");
-          activeBtn.classList.add("btn-primary");
-        }
-        panelOverview.classList.add("hidden");
-        panelMethod.classList.remove("hidden");
-      } else {
-        btnOverview.classList.remove("btn-secondary");
-        btnOverview.classList.add("btn-primary");
-        panelOverview.classList.remove("hidden");
-        panelMethod.classList.add("hidden");
-      }
-    }
 
     window.switchOwnerUnitView = () => {
       if (currentUser.role !== "owner") return;
@@ -2595,186 +2747,69 @@
 
     function renderExecutiveDashboard(week, weekSessions, weekExpenses = [], weekDeposits = []) {
       const isAllUnits = activeUnitFilter === "ALL";
-      const scopeLabel = isAllUnits ? "Todas as Unidades (Rede)" : `Unidade ${escapeHtml(activeUnitFilter)}`;
+      const scopeLabel = isAllUnits ? "Todas as Unidades" : `Unidade ${escapeHtml(activeUnitFilter)}`;
 
       document.getElementById("exec-subtitle").innerText = isAllUnits
-        ? "Consolidado das 10 unidades da rede • Resultado, caixa e desempenho"
-        : `Visão executiva • Unidade ${activeUnitFilter}`;
+        ? `Ciclo ${week.label} • Todas as 10 unidades`
+        : `Ciclo ${week.label} • ${activeUnitFilter}`;
 
-      const prevSessions = sessionsList.filter(s =>
-        (isAllUnits || s.unit === activeUnitFilter) && s.date >= week.prevStartStr && s.date <= week.prevEndStr
-      );
-
-      const weekBrutoMassages = sumSessionsWithoutFee(weekSessions);
-      const prevBrutoMassages = sumSessionsWithoutFee(prevSessions);
-      const clinicExpensesTotal = getClinicExpensesTotal(weekExpenses);
-      const valesTotal = weekExpenses.filter(e => e.type === "vale").reduce((acc, e) => acc + Number(e.amount || 0), 0);
-      const cashNetTotal = getCashNetAmount(weekSessions, weekExpenses);
-      const cardPixNoFeeTotal = weekSessions
-        .filter(s => s.payment === "C" || s.payment === "D" || s.payment === "P")
-        .reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+      const weekMassagesTotal = sumSessionsWithoutFee(weekSessions);
       const count = weekSessions.length;
 
-      let netResultTotal = 0;
+      let totalForClinic = 0;
       if (isAllUnits) {
-        netResultTotal = ALL_UNITS.reduce((sum, uName) => {
+        totalForClinic = ALL_UNITS.reduce((sum, uName) => {
           const uSess = weekSessions.filter(s => s.unit === uName);
           const uExp = weekExpenses.filter(e => e.unit === uName);
           return sum + computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
         }, 0);
       } else {
-        netResultTotal = computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
+        totalForClinic = computeUnitCycleNetBalance(activeUnitFilter, week.startStr, weekSessions, weekExpenses);
       }
 
-      let growthBadge = `<span class="text-[11px] text-neutral-400">Sem base anterior</span>`;
-      if (prevBrutoMassages > 0) {
-        const diffPct = Math.round(((weekBrutoMassages - prevBrutoMassages) / prevBrutoMassages) * 100);
-        const sign = diffPct >= 0 ? "+" : "";
-        const color = diffPct >= 0 ? "text-emerald-400" : "text-red-400";
-        growthBadge = `<span class="text-[11px] ${color} font-semibold">${sign}${diffPct}% vs sem. passada</span>`;
-      }
-
-      const avgTicket = count > 0 ? (weekBrutoMassages / count) : 0;
-
-      let singleUnitStatusStrip = "";
-      if (!isAllUnits) {
-        const lockedUnit = isWeekLocked(activeUnitFilter, week.startStr);
-        const dayCashIn = weekSessions.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
-        const expectedDeposit = Math.max(0, dayCashIn - getWeekCashOutflows(weekExpenses));
-        const depositedSum = weekDeposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-        const pendingDeposit = Math.max(0, expectedDeposit - depositedSum);
-
-        const lockChip = lockedUnit
-          ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-semibold">Ciclo Fechado ✓</span>`
-          : `<span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300">Ciclo Aberto</span>`;
-
-        const depChip = (expectedDeposit > 0 || depositedSum > 0)
-          ? (pendingDeposit <= 0
-              ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-semibold">Espécie Depositada ✓</span>`
-              : `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-semibold">Falta Depositar ${formatBRL(pendingDeposit)}</span>`)
-          : `<span class="text-[10px] px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">Sem espécie</span>`;
-
-        singleUnitStatusStrip = `
-          <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-neutral-800/90">
-            <div class="flex items-center gap-2 flex-wrap">
-              ${lockChip}
-              ${depChip}
-            </div>
-            <span class="text-[10px] text-neutral-400">Vales na semana: <strong class="text-neutral-200">${formatBRL(valesTotal)}</strong></span>
-          </div>
-        `;
-      }
+      const lockedUnit = !isAllUnits && isWeekLocked(activeUnitFilter, week.startStr);
+      const statusBadge = isAllUnits
+        ? `<span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-black font-bold">${count} ${count === 1 ? "Atendimento" : "Atendimentos"}</span>`
+        : (lockedUnit
+            ? `<span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-400 text-black font-bold">Semana Fechada ✓</span>`
+            : `<span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-black font-bold">Semana Aberta</span>`);
 
       document.getElementById("exec-kpis-box").innerHTML = `
         <div class="hero-card rounded-2xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-semibold">Resultado Líquido • ${scopeLabel}</p>
-              <p class="text-2xl sm:text-3xl font-bold text-white mt-1">${formatBRL(netResultTotal)}</p>
-              <p class="text-[11px] text-neutral-400 mt-0.5">Após repasses, multas, despesas da clínica e bônus/prêmio</p>
+              <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400 font-semibold">Total para a Clínica • ${scopeLabel}</p>
+              <p class="text-2xl sm:text-3xl font-bold text-white mt-1">${formatBRL(totalForClinic)}</p>
+              <p class="text-[11px] text-neutral-400 mt-0.5">O que sobra para a clínica na semana após acertos, despesas e prêmios</p>
             </div>
             <div class="text-right">
-              <span class="inline-block text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-black font-bold">${count} ${count === 1 ? "Atendimento" : "Atendimentos"}</span>
-              <div class="mt-1.5">${growthBadge}</div>
+              ${statusBadge}
+              <p class="text-[11px] text-neutral-300 mt-1.5 font-medium">${count} ${count === 1 ? "cliente" : "clientes"} na semana</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-neutral-800/90">
-            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
-              <p class="text-[10px] uppercase text-neutral-400">Massagens</p>
-              <p class="text-sm font-bold text-white mt-0.5">${formatBRL(weekBrutoMassages)}</p>
-              <p class="text-[10px] text-neutral-500 mt-0.5">Média: ${formatBRL(avgTicket)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-neutral-800/90">
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-3">
+              <p class="text-[10px] uppercase text-neutral-400">Semana (Base da Semana)</p>
+              <p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5">Soma das massagens realizadas na semana</p>
             </div>
-            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
-              <p class="text-[10px] uppercase text-neutral-400">Espécie Líq. (A)</p>
-              <p class="text-sm font-bold text-white mt-0.5">${formatBRL(cashNetTotal)}</p>
-              <p class="text-[10px] text-neutral-500 mt-0.5">Após saídas gaveta</p>
-            </div>
-            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
-              <p class="text-[10px] uppercase text-neutral-400">Cartão + Pix</p>
-              <p class="text-sm font-bold text-white mt-0.5">${formatBRL(cardPixNoFeeTotal)}</p>
-              <p class="text-[10px] text-neutral-500 mt-0.5">Sem taxa R$ 30</p>
-            </div>
-            <div class="bg-black/75 border border-neutral-800 rounded-xl p-2.5">
-              <p class="text-[10px] uppercase text-neutral-400">Despesas Clínica</p>
-              <p class="text-sm font-bold text-amber-200 mt-0.5">- ${formatBRL(clinicExpensesTotal)}</p>
-              <p class="text-[10px] text-neutral-500 mt-0.5">Casa + reembolsos</p>
+            <div class="bg-black/75 border border-neutral-800 rounded-xl p-3">
+              <p class="text-[10px] uppercase text-neutral-400">Total das Massagens</p>
+              <p class="text-lg font-bold text-white mt-0.5">${formatBRL(weekMassagesTotal)}</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5">${count} ${count === 1 ? "massagem" : "massagens"} • sem caixinha</p>
             </div>
           </div>
-
-          ${singleUnitStatusStrip}
         </div>
       `;
 
-      const unitsCard = document.getElementById("exec-units-card");
-      if (isAllUnits) {
-        unitsCard.classList.remove("hidden");
-        const unitStats = ALL_UNITS.map(uName => {
-          const uSess = weekSessions.filter(s => s.unit === uName);
-          const uExp = weekExpenses.filter(e => e.unit === uName);
-          const uDep = weekDeposits.filter(d => d.unit === uName);
-
-          const uBruto = sumSessionsWithoutFee(uSess);
-          const uNet = computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
-          const dayCashIn = uSess.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionTotalCharged(s), 0);
-          const dayDrawerOut = getWeekCashOutflows(uExp);
-          const expectedDeposit = Math.max(0, dayCashIn - dayDrawerOut);
-          const depositedSum = uDep.reduce((acc, d) => acc + Number(d.amount || 0), 0);
-          const pendingDeposit = Math.max(0, expectedDeposit - depositedSum);
-          const isLockedUnit = isWeekLocked(uName, week.startStr);
-
-          return {
-            name: uName,
-            count: uSess.length,
-            bruto: uBruto,
-            net: uNet,
-            expectedDeposit,
-            pendingDeposit,
-            isLockedUnit
-          };
-        }).sort((a, b) => b.bruto - a.bruto || b.net - a.net);
-
-        const maxSum = Math.max(1, ...unitStats.map(u => u.bruto));
-
-        document.getElementById("exec-units-bars").innerHTML = unitStats.map((u, idx) => {
-          const pct = u.bruto > 0 ? Math.max(4, Math.round((u.bruto / maxSum) * 100)) : 0;
-          const lockBadge = u.isLockedUnit
-            ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-semibold">Fechada</span>`
-            : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-400">Aberta</span>`;
-
-          let depositStatus = `<span class="text-[10px] text-neutral-500">Sem espécie</span>`;
-          if (u.expectedDeposit > 0 || u.pendingDeposit > 0) {
-            depositStatus = u.pendingDeposit <= 0
-              ? `<span class="text-[10px] text-emerald-400 font-medium">Espécie depositada ✓</span>`
-              : `<span class="text-[10px] text-amber-300 font-medium">Falta depositar ${formatBRL(u.pendingDeposit)}</span>`;
-          }
-
-          return `
-            <div class="bg-black/80 border border-neutral-800/90 rounded-xl p-3 space-y-1.5">
-              <div class="flex items-start justify-between gap-2 text-xs">
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-neutral-500 font-semibold">#${idx + 1}</span>
-                    <span class="font-bold text-white text-sm">${escapeHtml(u.name)}</span>
-                    ${lockBadge}
-                    <span class="text-[11px] text-neutral-400">• ${u.count} ${u.count === 1 ? "cliente" : "clientes"}</span>
-                  </div>
-                  <div class="mt-0.5">${depositStatus}</div>
-                </div>
-                <div class="text-right shrink-0">
-                  <strong class="text-sm text-white block">${formatBRL(u.bruto)}</strong>
-                  <span class="text-[10px] text-neutral-400">Líquido: <strong class="text-neutral-200">${formatBRL(u.net)}</strong></span>
-                </div>
-              </div>
-              <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden">
-                <div class="bg-white h-1.5 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      } else {
-        unitsCard.classList.add("hidden");
-      }
+      document.getElementById("exec-cash-deposits-box").innerHTML = buildOwnerCashAndDepositsHTML(
+        week,
+        weekSessions,
+        weekExpenses,
+        weekDeposits,
+        isAllUnits
+      );
 
       document.getElementById("exec-payment-breakdown").innerHTML = buildPaymentBreakdownHTML(weekSessions, {
         expandableMethods: true,
@@ -2800,14 +2835,78 @@
         inlineDrawer.innerHTML = "";
       }
 
-      if (activeExecSubTab === "A" || activeExecSubTab === "C" || activeExecSubTab === "D" || activeExecSubTab === "P") {
-        const tabSessions = weekSessions.filter(s => s.payment === activeExecSubTab);
-        document.getElementById("exec-method-tab-title").innerText = `Lançamentos em ${getMethodTitle(activeExecSubTab)} — ${scopeLabel}`;
-        document.getElementById("exec-method-tab-list").innerHTML = buildMethodListHTML(tabSessions, activeExecSubTab, isAllUnits);
-      }
+      document.getElementById("exec-therapists-breakdown").innerHTML = buildOwnerTherapistsHTML(
+        week,
+        weekSessions,
+        weekExpenses,
+        isAllUnits
+      );
 
       document.getElementById("exec-service-breakdown").innerHTML = buildServiceBreakdownHTML(weekSessions);
-      syncExecSubTabUI();
+
+      const unitsCard = document.getElementById("exec-units-card");
+      if (isAllUnits) {
+        unitsCard.classList.remove("hidden");
+        const unitStats = ALL_UNITS.map(uName => {
+          const uSess = weekSessions.filter(s => s.unit === uName);
+          const uExp = weekExpenses.filter(e => e.unit === uName);
+          const uDep = weekDeposits.filter(d => d.unit === uName);
+
+          const uWeekSum = sumSessionsWithoutFee(uSess);
+          const uClinicTotal = computeUnitCycleNetBalance(uName, week.startStr, uSess, uExp);
+          const uCashIn = uSess.filter(s => s.payment === "A").reduce((acc, s) => acc + getSessionValueWithoutFee(s), 0);
+          const uCashOut = getWeekCashOutflows(uExp);
+          const uExpectedDep = Math.max(0, uCashIn - uCashOut);
+          const uDepSum = uDep.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+          const uPendingDep = Math.max(0, uExpectedDep - uDepSum);
+
+          return {
+            name: uName,
+            count: uSess.length,
+            weekSum: uWeekSum,
+            clinicTotal: uClinicTotal,
+            expectedDep: uExpectedDep,
+            pendingDep: uPendingDep
+          };
+        }).sort((a, b) => b.weekSum - a.weekSum || b.clinicTotal - a.clinicTotal);
+
+        const maxSum = Math.max(1, ...unitStats.map(u => u.weekSum));
+
+        document.getElementById("exec-units-bars").innerHTML = unitStats.map((u, idx) => {
+          const pct = u.weekSum > 0 ? Math.max(4, Math.round((u.weekSum / maxSum) * 100)) : 0;
+
+          let depositStatus = `<span class="text-[10px] text-neutral-500">Sem dinheiro</span>`;
+          if (u.expectedDep > 0 || u.pendingDep > 0) {
+            depositStatus = u.pendingDep <= 0
+              ? `<span class="text-[10px] text-emerald-400 font-medium">Dinheiro depositado ✓</span>`
+              : `<span class="text-[10px] text-amber-300 font-medium">Falta depositar ${formatBRL(u.pendingDep)}</span>`;
+          }
+
+          return `
+            <div class="bg-black/80 border border-neutral-800/90 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-neutral-500 font-semibold">#${idx + 1}</span>
+                    <span class="font-bold text-white text-sm">${escapeHtml(u.name)}</span>
+                    <span class="text-[11px] text-neutral-400">• ${u.count} ${u.count === 1 ? "cliente" : "clientes"}</span>
+                  </div>
+                  <div class="mt-0.5">${depositStatus}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <strong class="text-sm text-white block">Semana: ${formatBRL(u.weekSum)}</strong>
+                  <span class="text-[10px] text-neutral-400">Para a clínica: <strong class="text-neutral-200">${formatBRL(u.clinicTotal)}</strong></span>
+                </div>
+              </div>
+              <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden">
+                <div class="bg-white h-1.5 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        unitsCard.classList.add("hidden");
+      }
     }
 
     function renderTherapistMonthComparison(week) {
@@ -3525,7 +3624,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <div class="text-right mr-1">
-                  <p class="text-[10px] text-neutral-400">Repasse Líquido</p>
+                  <p class="text-[10px] text-neutral-400">Total a Receber</p>
                   <p class="text-sm font-bold text-white">${formatBRL(netPay)}</p>
                 </div>
                 ${(!permanentExempt && count > 0 && count < 8) ? `
