@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+- { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     .font-brand { font-family: 'Cormorant Garamond', Georgia, serif; }
     body { background-color: #050505; color: #FFFFFF; }
     .glass-card { background: #111111; border: 1px solid #262626; }
@@ -1214,6 +1214,11 @@
     }
 
     function computeUnitCycleNetBalance(unitName, weekStartStr, uSessions, uExpenses) {
+      const clinicExp = getClinicExpensesTotal(uExpenses);
+      if (!uSessions || uSessions.length === 0) {
+        return -clinicExp;
+      }
+
       const uBruto = sumSessionsWithoutFee(uSessions);
       const uHouse = uSessions.reduce((acc, s) => acc + getSessionHouseShare(s), 0);
 
@@ -1231,7 +1236,6 @@
       const overrideObj = weekPrizeOverridesMap[`${unitName}_${weekStartStr}`];
       const prize = (overrideObj && typeof overrideObj.customPrize === "number") ? overrideObj.customPrize : autoPrize;
       const managerBonus = 200 + prize;
-      const clinicExp = getClinicExpensesTotal(uExpenses);
 
       return uHouse + uPenalties - managerBonus - clinicExp;
     }
@@ -3309,16 +3313,28 @@
             }).join("")
           : `<p class="text-xs text-neutral-500 py-1">Nenhuma massagem neste dia.</p>`;
 
+        const targetUnitForDayBtn = isAllUnits ? "Botafogo" : activeUnitFilter;
+        const canAddOnDay = isAdmin || !isWeekLocked(targetUnitForDayBtn, week.startStr);
+        const addDayBtnHtml = canAddOnDay
+          ? `<button onclick="openSessionModal({ date: '${dayStr}' })" class="btn-primary px-2.5 py-1 rounded-lg text-[10px] uppercase tracking-wider shrink-0">+ Atendimento</button>`
+          : ``;
+
         const dayHeaderRight = isAdmin
-          ? `<div class="text-right">
-               <span class="text-xs font-bold text-white">Soma Dia (Massagens): ${formatBRL(dayMassageSum)}</span>
-               ${dayChargedSum !== dayMassageSum ? `<span class="block text-[10px] text-neutral-400">Cobrado: ${formatBRL(dayChargedSum)}</span>` : ""}
+          ? `<div class="flex items-center gap-2.5 flex-wrap justify-end">
+               <div class="text-right">
+                 <span class="text-xs font-bold text-white">Soma Dia (Massagens): ${formatBRL(dayMassageSum)}</span>
+                 ${dayChargedSum !== dayMassageSum ? `<span class="block text-[10px] text-neutral-400">Cobrado: ${formatBRL(dayChargedSum)}</span>` : ""}
+               </div>
+               ${addDayBtnHtml}
              </div>`
-          : `<span class="text-xs font-bold text-white">${formatBRL(dayTherapistCommSum)}</span>`;
+          : `<div class="flex items-center gap-2.5">
+               <span class="text-xs font-bold text-white">${formatBRL(dayTherapistCommSum)}</span>
+               ${addDayBtnHtml}
+             </div>`;
 
         return `
           <div class="glass-card rounded-2xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap border-b border-neutral-800 pb-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold uppercase tracking-wider text-white">${formatFullDayCardTitle(dayStr)}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-800 text-neutral-200 font-semibold">
